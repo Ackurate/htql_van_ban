@@ -1,0 +1,12 @@
+.git
+.env
+.env.*
+!.env.example
+node_modules
+vendor
+storage/app/private/*
+storage/logs/*
+database/*.sqlite
+public/build
+coverage
+*.log
