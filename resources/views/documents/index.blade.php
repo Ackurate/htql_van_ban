@@ -1,121 +1,229 @@
 <x-app-layout>
     <x-slot name="header">
-        <div class="flex items-center justify-between">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-                Danh sách Văn bản
-            </h2>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="min-w-0">
+                <h1 class="text-lg font-medium text-ink truncate">
+                    {{ request('assigned') === 'me' ? 'Văn bản được giao cho tôi' : 'Danh sách Văn bản' }}
+                </h1>
+                <p class="text-xs text-ink-secondary tabular">
+                    Tổng cộng {{ number_format($documents->total()) }} hồ sơ trong phạm vi truy cập
+                </p>
+            </div>
+
             @can('create', App\Models\Document::class)
-                <a href="{{ route('documents.create') }}"
-                   class="inline-flex items-center px-4 py-2 bg-indigo-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-indigo-700">
-                    + Tạo văn bản
+                <a
+                    href="{{ route('documents.create') }}"
+                    class="inline-flex items-center gap-2 min-h-[38px] px-4 py-2 rounded-lg bg-accent hover:bg-accent-hover text-accent-fg text-sm font-medium transition-[background-color,transform] duration-150 ease-archival active:scale-[0.98]"
+                >
+                    <x-icon name="plus" size="16" />
+                    <span>Tiếp nhận văn bản</span>
                 </a>
             @endcan
         </div>
     </x-slot>
 
-    <div class="py-8">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
-            @if (session('status'))
-                <div class="p-4 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-md text-sm">
-                    {{ session('status') }}
-                </div>
-            @endif
+    @php
+        $hasActiveFilters = request()->filled('q')
+            || request()->filled('type')
+            || request()->filled('status')
+            || request()->filled('confidentiality')
+            || request()->filled('department_id')
+            || request('assigned') === 'me';
+    @endphp
 
-            <form method="GET" action="{{ route('documents.index') }}" class="bg-white p-4 rounded-lg shadow-sm grid grid-cols-1 md:grid-cols-6 gap-3">
-                <input type="text" name="q" value="{{ request('q') }}" placeholder="Số hiệu / trích yếu..."
-                       class="rounded-md border-gray-300 text-sm md:col-span-2" />
+    <div class="space-y-6">
+        @if (session('status'))
+            <x-alert type="success">{{ session('status') }}</x-alert>
+        @endif
 
-                <select name="type" class="rounded-md border-gray-300 text-sm">
-                    <option value="">-- Loại văn bản --</option>
-                    @foreach ($types as $type)
-                        <option value="{{ $type->value }}" @selected(request('type') === $type->value)>{{ $type->label() }}</option>
-                    @endforeach
-                </select>
-
-                <select name="status" class="rounded-md border-gray-300 text-sm">
-                    <option value="">-- Trạng thái --</option>
-                    @foreach ($statuses as $status)
-                        <option value="{{ $status->value }}" @selected(request('status') === $status->value)>{{ $status->label() }}</option>
-                    @endforeach
-                </select>
-
-                <select name="confidentiality" class="rounded-md border-gray-300 text-sm">
-                    <option value="">-- Độ mật --</option>
-                    @foreach ($confidentialities as $level)
-                        <option value="{{ $level->value }}" @selected(request('confidentiality') === $level->value)>{{ $level->label() }}</option>
-                    @endforeach
-                </select>
-
-                <div class="flex gap-2">
-                    <button type="submit" class="px-4 py-2 bg-gray-800 text-white rounded-md text-xs font-semibold uppercase hover:bg-gray-700">Lọc</button>
-                    <a href="{{ route('documents.index') }}" class="px-3 py-2 bg-gray-100 text-gray-700 rounded-md text-xs font-semibold uppercase hover:bg-gray-200">Đặt lại</a>
+        {{-- Filter Card --}}
+        <form method="GET" action="{{ route('documents.index') }}" class="archival-card p-4 space-y-3">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                <div class="md:col-span-4 relative">
+                    <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-ink-muted">
+                        <x-icon name="search" size="16" />
+                    </span>
+                    <input
+                        type="text"
+                        name="q"
+                        value="{{ request('q') }}"
+                        placeholder="Tìm theo số hiệu hoặc trích yếu"
+                        aria-label="Tìm theo số hiệu hoặc trích yếu"
+                        class="min-h-[40px] w-full rounded-lg border border-line-strong bg-surface text-ink text-sm !pl-10 pr-3 py-2"
+                    />
                 </div>
 
-                <div class="md:col-span-3">
-                    <select name="department_id" class="w-full rounded-md border-gray-300 text-sm">
-                        <option value="">-- Tất cả phòng ban --</option>
+                <div class="md:col-span-2">
+                    <select name="type" aria-label="Loại văn bản" class="min-h-[40px] w-full">
+                        <option value="">Loại văn bản</option>
+                        @foreach ($types as $type)
+                            <option value="{{ $type->value }}" @selected(request('type') === $type->value)>{{ $type->label() }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="md:col-span-2">
+                    <select name="status" aria-label="Trạng thái" class="min-h-[40px] w-full">
+                        <option value="">Trạng thái</option>
+                        @foreach ($statuses as $status)
+                            <option value="{{ $status->value }}" @selected(request('status') === $status->value)>{{ $status->label() }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="md:col-span-2">
+                    <select name="confidentiality" aria-label="Độ mật" class="min-h-[40px] w-full">
+                        <option value="">Độ mật</option>
+                        @foreach ($confidentialities as $level)
+                            <option value="{{ $level->value }}" @selected(request('confidentiality') === $level->value)>{{ $level->label() }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="md:col-span-2 flex items-center gap-2">
+                    <x-primary-button class="flex-1">Lọc</x-primary-button>
+                    @if ($hasActiveFilters)
+                        <a
+                            href="{{ route('documents.index') }}"
+                            class="inline-flex items-center justify-center min-h-[40px] px-3 rounded-lg border border-hairline bg-surface hover:bg-hover text-sm font-medium text-ink-secondary hover:text-ink transition-colors duration-150 ease-archival"
+                        >
+                            Đặt lại
+                        </a>
+                    @endif
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                <div class="w-full sm:w-80">
+                    <select name="department_id" aria-label="Phòng ban" class="min-h-[38px] w-full text-sm">
+                        <option value="">Tất cả phòng ban</option>
                         @foreach ($departments as $dept)
-                            <option value="{{ $dept->id }}" @selected((int) request('department_id') === $dept->id)>{{ $dept->code }} - {{ $dept->name }}</option>
+                            <option value="{{ $dept->id }}" @selected((int) request('department_id') === $dept->id)>
+                                {{ $dept->code }} — {{ $dept->name }}
+                            </option>
                         @endforeach
                     </select>
                 </div>
 
                 @if (Auth::user()->isStaff())
-                    <div class="md:col-span-3 flex items-center">
-                        <label class="inline-flex items-center text-sm text-gray-700">
-                            <input type="checkbox" name="assigned" value="me" @checked(request('assigned') === 'me') class="rounded border-gray-300 text-indigo-600 me-2">
-                            Chỉ hiển thị văn bản được giao cho tôi
-                        </label>
-                    </div>
+                    <label class="inline-flex items-center gap-2 text-sm text-ink-secondary cursor-pointer select-none">
+                        <input type="checkbox" name="assigned" value="me" @checked(request('assigned') === 'me') class="h-4 w-4 rounded border-line-strong">
+                        <span>Chỉ hiển thị văn bản được giao cho tôi</span>
+                    </label>
                 @endif
-            </form>
+            </div>
+        </form>
 
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+        {{-- Documents Registry Table --}}
+        <div class="archival-card overflow-hidden">
+            @if ($documents->isEmpty())
+                <x-empty-state
+                    icon="file-text"
+                    title="Không tìm thấy văn bản phù hợp"
+                    description="{{ $hasActiveFilters ? 'Hãy thử bỏ bớt điều kiện lọc hoặc tìm kiếm với từ khóa khác.' : 'Chưa có văn bản nào được lưu trong phạm vi truy cập của bạn.' }}"
+                >
+                    @if ($hasActiveFilters)
+                        <a
+                            href="{{ route('documents.index') }}"
+                            class="inline-flex items-center gap-2 min-h-[40px] px-4 py-2 rounded-lg border border-hairline bg-surface hover:bg-hover text-sm font-medium text-ink transition-colors duration-150 ease-archival"
+                        >
+                            Xóa bộ lọc
+                        </a>
+                    @elseif (Auth::user()->can('create', App\Models\Document::class))
+                        <a
+                            href="{{ route('documents.create') }}"
+                            class="inline-flex items-center gap-2 min-h-[40px] px-4 py-2 rounded-lg bg-accent hover:bg-accent-hover text-accent-fg text-sm font-medium transition-colors duration-150 ease-archival"
+                        >
+                            <x-icon name="plus" size="16" />
+                            <span>Tiếp nhận văn bản</span>
+                        </a>
+                    @endif
+                </x-empty-state>
+            @else
                 <div class="overflow-x-auto">
-                    <table class="min-w-full text-sm">
-                        <thead class="bg-gray-50 text-gray-600">
+                    <table class="archival-table">
+                        <thead>
                             <tr>
-                                <th class="px-4 py-3 text-left">Số hiệu</th>
-                                <th class="px-4 py-3 text-left">Trích yếu</th>
-                                <th class="px-4 py-3 text-left">Loại</th>
-                                <th class="px-4 py-3 text-left">Phòng ban</th>
-                                <th class="px-4 py-3 text-left">Độ mật</th>
-                                <th class="px-4 py-3 text-left">Trạng thái</th>
-                                <th class="px-4 py-3 text-left">Ngày ban hành</th>
+                                <th>Số hiệu</th>
+                                <th>Trích yếu</th>
+                                <th>Phòng ban</th>
+                                <th>Độ mật</th>
+                                <th>Trạng thái</th>
+                                <th>Ban hành / Hạn xử lý</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-gray-100">
-                            @forelse ($documents as $doc)
-                                <tr class="hover:bg-gray-50">
-                                    <td class="px-4 py-3 font-medium text-gray-900">{{ $doc->document_number }}</td>
-                                    <td class="px-4 py-3">
-                                        <a href="{{ route('documents.show', $doc) }}" class="text-indigo-600 hover:underline font-medium">
-                                            {{ $doc->title }}
+                        <tbody>
+                            @foreach ($documents as $doc)
+                                @php
+                                    $confDot = match ($doc->confidentiality?->value) {
+                                        'secret' => 'bg-danger',
+                                        'confidential' => 'bg-warning',
+                                        default => 'bg-ink-muted/50',
+                                    };
+                                    $confTone = match ($doc->confidentiality?->value) {
+                                        'secret' => 'danger',
+                                        'confidential' => 'warning',
+                                        default => 'neutral',
+                                    };
+                                    $statusTone = match ($doc->status?->value) {
+                                        'pending_approval' => 'warning',
+                                        'approved' => 'accent',
+                                        'rejected' => 'danger',
+                                        'archived' => 'positive',
+                                        default => 'neutral',
+                                    };
+                                    $isOverdue = $doc->deadline
+                                        && $doc->deadline->isPast()
+                                        && ! $doc->deadline->isToday()
+                                        && $doc->status?->value !== 'archived';
+                                @endphp
+                                <tr>
+                                    <td class="whitespace-nowrap">
+                                        <a href="{{ route('documents.show', $doc) }}" class="inline-flex items-center gap-2 group">
+                                            <span class="h-2 w-2 rounded-full {{ $confDot }}" title="Độ mật: {{ $doc->confidentiality?->label() }}"></span>
+                                            <span class="font-mono text-[13px] font-medium text-ink group-hover:text-accent-text tabular">
+                                                {{ $doc->document_number }}
+                                            </span>
                                         </a>
                                     </td>
-                                    <td class="px-4 py-3">{{ $doc->type?->label() }}</td>
-                                    <td class="px-4 py-3">
+                                    <td class="max-w-md">
+                                        <a href="{{ route('documents.show', $doc) }}" class="font-medium text-ink hover:text-accent-text hover:underline line-clamp-1">
+                                            {{ $doc->title }}
+                                        </a>
+                                        <div class="mt-0.5 text-xs text-ink-muted">{{ $doc->type?->label() }}</div>
+                                    </td>
+                                    <td class="whitespace-nowrap font-mono text-xs text-ink-secondary">
                                         {{ $doc->department?->code ?? '-' }}
                                         @if ($doc->targetDepartment)
                                             → {{ $doc->targetDepartment->code }}
                                         @endif
                                     </td>
-                                    <td class="px-4 py-3">{{ $doc->confidentiality?->label() }}</td>
-                                    <td class="px-4 py-3">{{ $doc->status?->label() }}</td>
-                                    <td class="px-4 py-3 text-gray-500">{{ $doc->issued_date?->format('d/m/Y') }}</td>
+                                    <td class="whitespace-nowrap">
+                                        <x-badge :tone="$confTone" dot>{{ $doc->confidentiality?->label() }}</x-badge>
+                                    </td>
+                                    <td class="whitespace-nowrap">
+                                        <x-badge :tone="$statusTone">{{ $doc->status?->label() }}</x-badge>
+                                    </td>
+                                    <td class="whitespace-nowrap tabular">
+                                        <div class="font-mono text-xs text-ink">{{ $doc->issued_date?->format('d/m/Y') }}</div>
+                                        @if ($doc->deadline)
+                                            <div class="mt-0.5 font-mono text-xs {{ $isOverdue ? 'text-danger font-medium' : 'text-ink-muted' }}">
+                                                Hạn: {{ $doc->deadline->format('d/m/Y') }}
+                                            </div>
+                                        @endif
+                                    </td>
                                 </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="7" class="px-4 py-6 text-center text-gray-500">Không có văn bản phù hợp.</td>
-                                </tr>
-                            @endforelse
+                            @endforeach
                         </tbody>
                     </table>
                 </div>
-                <div class="p-4 border-t border-gray-100">
-                    {{ $documents->links() }}
-                </div>
-            </div>
+
+                @if ($documents->hasPages())
+                    <div class="px-4 py-3.5 border-t border-hairline">
+                        {{ $documents->links() }}
+                    </div>
+                @endif
+            @endif
         </div>
     </div>
 </x-app-layout>

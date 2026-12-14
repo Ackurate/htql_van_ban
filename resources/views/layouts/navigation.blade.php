@@ -1,159 +1,164 @@
-<nav x-data="{ open: false }" class="bg-white border-b border-gray-100">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between h-16">
-            <div class="flex">
-                <div class="shrink-0 flex items-center">
-                    <a href="{{ route('dashboard') }}" class="flex items-center gap-2 font-semibold text-gray-800">
-                        <x-application-logo class="block h-9 w-auto fill-current text-gray-800" />
-                        <span class="hidden md:inline text-sm">Quản lý Văn bản</span>
+@php
+    $currentUser = Auth::user();
+    $hideBrandHeader = $hideBrandHeader ?? false;
+    $isAssignedFilter = request()->routeIs('documents.index') && request('assigned') === 'me';
+    $isDocumentsList = request()->routeIs('documents.index', 'documents.show', 'documents.edit') && ! $isAssignedFilter;
+@endphp
+
+@if (! $hideBrandHeader)
+    <div class="flex h-[60px] shrink-0 items-center justify-between px-4 border-b border-hairline">
+        <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 text-ink focus-visible:outline-none">
+            <x-application-logo class="h-6 w-6 text-accent-text" />
+            <span class="text-[15px] font-semibold tracking-tight">Quản lý Văn bản</span>
+        </a>
+    </div>
+@endif
+
+<nav class="flex-1 overflow-y-auto px-3 py-4 space-y-6">
+    <div>
+        <div class="px-2.5 mb-2 text-xs font-medium text-ink-muted">Tổng quan</div>
+        <div class="space-y-1">
+            <a
+                href="{{ route('dashboard') }}"
+                @if (request()->routeIs('dashboard')) aria-current="page" @endif
+                class="flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium transition-colors duration-150 ease-archival {{ request()->routeIs('dashboard') ? 'bg-raised text-ink border border-hairline' : 'text-ink-secondary hover:bg-hover hover:text-ink border border-transparent' }}"
+            >
+                <x-icon name="layout-dashboard" size="17" class="{{ request()->routeIs('dashboard') ? 'text-accent-text' : 'text-ink-muted' }}" />
+                <span class="truncate">Bảng điều khiển</span>
+            </a>
+        </div>
+    </div>
+
+    @if (! $currentUser->isAdmin())
+        <div>
+            <div class="px-2.5 mb-2 text-xs font-medium text-ink-muted">Điều hành văn bản</div>
+            <div class="space-y-1">
+                @if (Route::has('documents.index'))
+                    <a
+                        href="{{ route('documents.index') }}"
+                        @if ($isDocumentsList) aria-current="page" @endif
+                        class="flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium transition-colors duration-150 ease-archival {{ $isDocumentsList ? 'bg-raised text-ink border border-hairline' : 'text-ink-secondary hover:bg-hover hover:text-ink border border-transparent' }}"
+                    >
+                        <x-icon name="file-text" size="17" class="{{ $isDocumentsList ? 'text-accent-text' : 'text-ink-muted' }}" />
+                        <span class="truncate">Danh sách văn bản</span>
                     </a>
-                </div>
+                @endif
 
-                <div class="hidden space-x-6 sm:-my-px sm:ms-10 sm:flex">
-                    <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                        Bảng điều khiển
-                    </x-nav-link>
+                @can('create', \App\Models\Document::class)
+                    <a
+                        href="{{ route('documents.create') }}"
+                        @if (request()->routeIs('documents.create')) aria-current="page" @endif
+                        class="flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium transition-colors duration-150 ease-archival {{ request()->routeIs('documents.create') ? 'bg-raised text-ink border border-hairline' : 'text-ink-secondary hover:bg-hover hover:text-ink border border-transparent' }}"
+                    >
+                        <x-icon name="file-plus" size="17" class="{{ request()->routeIs('documents.create') ? 'text-accent-text' : 'text-ink-muted' }}" />
+                        <span class="truncate">Tiếp nhận văn bản</span>
+                    </a>
+                @endcan
 
-                    @if (! Auth::user()->isAdmin() && Route::has('documents.index'))
-                        <x-nav-link :href="route('documents.index')" :active="request()->routeIs('documents.*')">
-                            Văn bản
-                        </x-nav-link>
-                    @endif
+                @if ($currentUser->isLeader() && Route::has('approvals.index'))
+                    <a
+                        href="{{ route('approvals.index') }}"
+                        @if (request()->routeIs('approvals.*')) aria-current="page" @endif
+                        class="flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium transition-colors duration-150 ease-archival {{ request()->routeIs('approvals.*') ? 'bg-raised text-ink border border-hairline' : 'text-ink-secondary hover:bg-hover hover:text-ink border border-transparent' }}"
+                    >
+                        <x-icon name="check-circle" size="17" class="{{ request()->routeIs('approvals.*') ? 'text-accent-text' : 'text-ink-muted' }}" />
+                        <span class="truncate">Hàng chờ phê duyệt</span>
+                    </a>
+                @endif
 
-                    @if (Auth::user()->isLeader() && Route::has('approvals.index'))
-                        <x-nav-link :href="route('approvals.index')" :active="request()->routeIs('approvals.*')">
-                            Chờ duyệt
-                        </x-nav-link>
-                    @endif
-
-                    @if (Auth::user()->isAdmin())
-                        @if (Route::has('admin.audit-logs.index'))
-                            <x-nav-link :href="route('admin.audit-logs.index')" :active="request()->routeIs('admin.audit-logs.*')">
-                                Nhật ký (Audit Log)
-                            </x-nav-link>
-                        @endif
-                        @if (Route::has('admin.users.index'))
-                            <x-nav-link :href="route('admin.users.index')" :active="request()->routeIs('admin.users.*')">
-                                Người dùng
-                            </x-nav-link>
-                        @endif
-                        @if (Route::has('admin.departments.index'))
-                            <x-nav-link :href="route('admin.departments.index')" :active="request()->routeIs('admin.departments.*')">
-                                Phòng ban
-                            </x-nav-link>
-                        @endif
-                    @endif
-                </div>
-            </div>
-
-            <div class="hidden sm:flex sm:items-center sm:ms-6">
-                <span class="me-3 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700">
-                    {{ Auth::user()->role?->label() ?? 'Người dùng' }}
-                    @if (Auth::user()->department)
-                        · {{ Auth::user()->department->code }}
-                    @endif
-                </span>
-
-                <x-dropdown align="right" width="48">
-                    <x-slot name="trigger">
-                        <button class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150">
-                            <div>{{ Auth::user()->name }}</div>
-
-                            <div class="ms-1">
-                                <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-                                </svg>
-                            </div>
-                        </button>
-                    </x-slot>
-
-                    <x-slot name="content">
-                        <x-dropdown-link :href="route('profile.edit')">
-                            Hồ sơ cá nhân
-                        </x-dropdown-link>
-
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-
-                            <x-dropdown-link :href="route('logout')"
-                                    onclick="event.preventDefault();
-                                                this.closest('form').submit();">
-                                Đăng xuất
-                            </x-dropdown-link>
-                        </form>
-                    </x-slot>
-                </x-dropdown>
-            </div>
-
-            <div class="-me-2 flex items-center sm:hidden">
-                <button @click="open = ! open" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:bg-gray-100 focus:text-gray-500 transition duration-150 ease-in-out">
-                    <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
-                        <path :class="{'hidden': open, 'inline-flex': ! open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                        <path :class="{'hidden': ! open, 'inline-flex': open }" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                </button>
+                @if ($currentUser->isStaff() && Route::has('documents.index'))
+                    <a
+                        href="{{ route('documents.index', ['assigned' => 'me']) }}"
+                        @if ($isAssignedFilter) aria-current="page" @endif
+                        class="flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium transition-colors duration-150 ease-archival {{ $isAssignedFilter ? 'bg-raised text-ink border border-hairline' : 'text-ink-secondary hover:bg-hover hover:text-ink border border-transparent' }}"
+                    >
+                        <x-icon name="inbox" size="17" class="{{ $isAssignedFilter ? 'text-accent-text' : 'text-ink-muted' }}" />
+                        <span class="truncate">Việc được giao</span>
+                    </a>
+                @endif
             </div>
         </div>
-    </div>
+    @endif
 
-    <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
-        <div class="pt-2 pb-3 space-y-1">
-            <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                Bảng điều khiển
-            </x-responsive-nav-link>
-
-            @if (! Auth::user()->isAdmin() && Route::has('documents.index'))
-                <x-responsive-nav-link :href="route('documents.index')" :active="request()->routeIs('documents.*')">
-                    Văn bản
-                </x-responsive-nav-link>
-            @endif
-
-            @if (Auth::user()->isLeader() && Route::has('approvals.index'))
-                <x-responsive-nav-link :href="route('approvals.index')" :active="request()->routeIs('approvals.*')">
-                    Chờ duyệt
-                </x-responsive-nav-link>
-            @endif
-
-            @if (Auth::user()->isAdmin())
-                @if (Route::has('admin.audit-logs.index'))
-                    <x-responsive-nav-link :href="route('admin.audit-logs.index')" :active="request()->routeIs('admin.audit-logs.*')">
-                        Nhật ký (Audit Log)
-                    </x-responsive-nav-link>
-                @endif
+    @if ($currentUser->isAdmin())
+        <div>
+            <div class="px-2.5 mb-2 text-xs font-medium text-ink-muted">Quản trị hệ thống</div>
+            <div class="space-y-1">
                 @if (Route::has('admin.users.index'))
-                    <x-responsive-nav-link :href="route('admin.users.index')" :active="request()->routeIs('admin.users.*')">
-                        Người dùng
-                    </x-responsive-nav-link>
+                    <a
+                        href="{{ route('admin.users.index') }}"
+                        @if (request()->routeIs('admin.users.*')) aria-current="page" @endif
+                        class="flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium transition-colors duration-150 ease-archival {{ request()->routeIs('admin.users.*') ? 'bg-raised text-ink border border-hairline' : 'text-ink-secondary hover:bg-hover hover:text-ink border border-transparent' }}"
+                    >
+                        <x-icon name="users" size="17" class="{{ request()->routeIs('admin.users.*') ? 'text-accent-text' : 'text-ink-muted' }}" />
+                        <span class="truncate">Tài khoản người dùng</span>
+                    </a>
                 @endif
+
                 @if (Route::has('admin.departments.index'))
-                    <x-responsive-nav-link :href="route('admin.departments.index')" :active="request()->routeIs('admin.departments.*')">
-                        Phòng ban
-                    </x-responsive-nav-link>
+                    <a
+                        href="{{ route('admin.departments.index') }}"
+                        @if (request()->routeIs('admin.departments.*')) aria-current="page" @endif
+                        class="flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium transition-colors duration-150 ease-archival {{ request()->routeIs('admin.departments.*') ? 'bg-raised text-ink border border-hairline' : 'text-ink-secondary hover:bg-hover hover:text-ink border border-transparent' }}"
+                    >
+                        <x-icon name="building-2" size="17" class="{{ request()->routeIs('admin.departments.*') ? 'text-accent-text' : 'text-ink-muted' }}" />
+                        <span class="truncate">Phòng ban</span>
+                    </a>
                 @endif
-            @endif
+
+                @if (Route::has('admin.audit-logs.index'))
+                    <a
+                        href="{{ route('admin.audit-logs.index') }}"
+                        @if (request()->routeIs('admin.audit-logs.*')) aria-current="page" @endif
+                        class="flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium transition-colors duration-150 ease-archival {{ request()->routeIs('admin.audit-logs.*') ? 'bg-raised text-ink border border-hairline' : 'text-ink-secondary hover:bg-hover hover:text-ink border border-transparent' }}"
+                    >
+                        <x-icon name="scroll-text" size="17" class="{{ request()->routeIs('admin.audit-logs.*') ? 'text-accent-text' : 'text-ink-muted' }}" />
+                        <span class="truncate">Nhật ký kiểm toán</span>
+                    </a>
+                @endif
+            </div>
+        </div>
+    @endif
+</nav>
+
+<div class="shrink-0 border-t border-hairline p-3 space-y-2.5">
+    <div class="flex items-center justify-between px-1">
+        <span class="text-xs font-medium text-ink-muted">Chế độ hiển thị</span>
+        <x-theme-toggle compact />
+    </div>
+
+    <div class="rounded-xl border border-hairline bg-surface p-3">
+        <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+                <p class="truncate text-sm font-medium text-ink">{{ $currentUser->name }}</p>
+                <p class="mt-0.5 truncate text-xs text-ink-secondary">
+                    {{ $currentUser->role?->label() }}
+                    @if ($currentUser->department)
+                        · <span class="font-mono">{{ $currentUser->department->code }}</span>
+                    @endif
+                </p>
+            </div>
         </div>
 
-        <div class="pt-4 pb-1 border-t border-gray-200">
-            <div class="px-4">
-                <div class="font-medium text-base text-gray-800">{{ Auth::user()->name }}</div>
-                <div class="font-medium text-sm text-gray-500">{{ Auth::user()->email }}</div>
-            </div>
+        <div class="mt-3 flex items-center gap-1.5 pt-2.5 border-t border-hairline">
+            <a
+                href="{{ route('profile.edit') }}"
+                class="shrink-0 inline-flex items-center justify-center gap-1.5 h-8 px-2.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors duration-150 ease-archival {{ request()->routeIs('profile.*') ? 'bg-raised text-ink' : 'text-ink-secondary hover:bg-hover hover:text-ink' }}"
+            >
+                <x-icon name="user" size="14" class="text-ink-muted" />
+                <span>Hồ sơ</span>
+            </a>
 
-            <div class="mt-3 space-y-1">
-                <x-responsive-nav-link :href="route('profile.edit')">
-                    Hồ sơ cá nhân
-                </x-responsive-nav-link>
-
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-
-                    <x-responsive-nav-link :href="route('logout')"
-                            onclick="event.preventDefault();
-                                        this.closest('form').submit();">
-                        Đăng xuất
-                    </x-responsive-nav-link>
-                </form>
-            </div>
+            <form method="POST" action="{{ route('logout') }}" class="flex-1 min-w-0">
+                @csrf
+                <button
+                    type="submit"
+                    class="w-full inline-flex items-center justify-center gap-1.5 h-8 px-2.5 rounded-lg text-xs font-medium whitespace-nowrap text-ink-secondary hover:bg-danger-soft hover:text-danger transition-colors duration-150 ease-archival"
+                >
+                    <x-icon name="log-out" size="14" />
+                    <span>Đăng xuất</span>
+                </button>
+            </form>
         </div>
     </div>
-</nav>
+</div>

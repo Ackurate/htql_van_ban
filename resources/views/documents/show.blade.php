@@ -1,237 +1,514 @@
+@php
+    $confTone = match ($document->confidentiality?->value) {
+        'secret' => 'danger',
+        'confidential' => 'warning',
+        default => 'neutral',
+    };
+    $statusTone = match ($document->status?->value) {
+        'pending_approval' => 'warning',
+        'approved' => 'accent',
+        'rejected' => 'danger',
+        'archived' => 'positive',
+        default => 'neutral',
+    };
+    $isRejected = $document->status?->value === 'rejected';
+    $stepIndex = match ($document->status?->value) {
+        'draft', 'rejected' => 0,
+        'pending_approval' => 1,
+        'approved' => 2,
+        'archived' => 3,
+        default => 0,
+    };
+    $workflowSteps = [
+        ['label' => 'Bản nháp', 'desc' => 'Văn thư khởi tạo'],
+        ['label' => 'Chờ duyệt', 'desc' => 'Trình lãnh đạo'],
+        ['label' => 'Đang xử lý', 'desc' => 'Phân công thực hiện'],
+        ['label' => 'Hoàn thành', 'desc' => 'Lưu trữ hồ sơ'],
+    ];
+    $rejectHasErrors = $errors->has('approval_note') && old('assignee_ids') === null && ! old('instruction');
+@endphp
+
 <x-app-layout>
     <x-slot name="header">
         <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-                <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-                    {{ $document->document_number }} — {{ $document->title }}
-                </h2>
-                <p class="text-sm text-gray-500 mt-1">
-                    {{ $document->type?->label() }} · Độ mật: {{ $document->confidentiality?->label() }} · Trạng thái: {{ $document->status?->label() }}
-                </p>
+            <div class="flex items-center gap-3 min-w-0">
+                <a
+                    href="{{ route('documents.index') }}"
+                    aria-label="Quay lại danh sách văn bản"
+                    class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-hairline bg-surface text-ink-secondary hover:bg-hover hover:text-ink transition-colors duration-150 ease-archival"
+                >
+                    <x-icon name="arrow-left" size="16" />
+                </a>
+                <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="font-mono text-sm font-medium text-ink tabular">{{ $document->document_number }}</span>
+                        <x-badge :tone="$confTone" dot>{{ $document->confidentiality?->label() }}</x-badge>
+                        <x-badge :tone="$statusTone">{{ $document->status?->label() }}</x-badge>
+                    </div>
+                    <h1 class="mt-0.5 text-base font-medium text-ink truncate">{{ $document->title }}</h1>
+                </div>
             </div>
 
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
                 @can('update', $document)
-                    <a href="{{ route('documents.edit', $document) }}" class="px-3 py-2 bg-gray-100 text-gray-800 rounded-md text-xs font-semibold uppercase hover:bg-gray-200">
-                        Chỉnh sửa
+                    <a
+                        href="{{ route('documents.edit', $document) }}"
+                        class="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-2 rounded-lg border border-hairline bg-surface hover:bg-hover text-sm font-medium text-ink shadow-card transition-colors duration-150 ease-archival"
+                    >
+                        <x-icon name="pencil" size="15" class="text-ink-muted" />
+                        <span>Chỉnh sửa</span>
                     </a>
                 @endcan
 
                 @can('submit', $document)
                     <form method="POST" action="{{ route('documents.submit', $document) }}">
                         @csrf
-                        <button type="submit" class="px-3 py-2 bg-indigo-600 text-white rounded-md text-xs font-semibold uppercase hover:bg-indigo-700">
-                            Trình duyệt
-                        </button>
+                        <x-primary-button class="min-h-[38px]">
+                            <x-icon name="send" size="15" />
+                            <span>Trình duyệt</span>
+                        </x-primary-button>
                     </form>
                 @endcan
 
                 @can('delete', $document)
-                    <form method="POST" action="{{ route('documents.destroy', $document) }}" onsubmit="return confirm('Xác nhận xóa văn bản này?')">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="px-3 py-2 bg-red-600 text-white rounded-md text-xs font-semibold uppercase hover:bg-red-700">
-                            Xóa
-                        </button>
-                    </form>
+                    <x-danger-button
+                        type="button"
+                        x-data=""
+                        x-on:click="$dispatch('open-modal', 'confirm-delete-document')"
+                        class="min-h-[38px]"
+                    >
+                        <x-icon name="trash-2" size="15" />
+                        <span>Xóa</span>
+                    </x-danger-button>
                 @endcan
             </div>
         </div>
     </x-slot>
 
-    <div class="py-8">
-        <div class="max-w-5xl mx-auto sm:px-6 lg:px-8 space-y-6">
-            @if (session('status'))
-                <div class="p-4 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-md text-sm">
-                    {{ session('status') }}
-                </div>
-            @endif
+    <div class="space-y-6">
+        @if (session('status'))
+            <x-alert type="success">{{ session('status') }}</x-alert>
+        @endif
 
-            <div class="bg-white shadow-sm sm:rounded-lg p-6 space-y-4">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-                    <div><span class="text-gray-500">Phòng chủ trì:</span> <strong>{{ $document->department?->name ?? '-' }}</strong></div>
-                    <div><span class="text-gray-500">Phòng nhận (nội bộ):</span> <strong>{{ $document->targetDepartment?->name ?? '-' }}</strong></div>
-                    <div><span class="text-gray-500">Ngày ban hành:</span> <strong>{{ $document->issued_date?->format('d/m/Y') }}</strong></div>
-                    <div><span class="text-gray-500">Hạn xử lý:</span> <strong>{{ $document->deadline?->format('d/m/Y') ?? 'Không có' }}</strong></div>
-                    <div><span class="text-gray-500">Người tạo:</span> <strong>{{ $document->creator?->name }}</strong></div>
-                    <div><span class="text-gray-500">Lãnh đạo duyệt:</span> <strong>{{ $document->approver?->name ?? '-' }}</strong></div>
-                </div>
-
-                @if ($document->summary)
-                    <div class="pt-4 border-t border-gray-100">
-                        <h3 class="text-sm font-semibold text-gray-700 mb-1">Tóm tắt nội dung</h3>
-                        <p class="text-sm text-gray-800 whitespace-pre-line">{{ $document->summary }}</p>
+        {{-- Moment #2A: Document Workflow Stepper --}}
+        <section class="archival-card p-5">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                @foreach ($workflowSteps as $idx => $step)
+                    @php
+                        $isDone = ! $isRejected && $idx < $stepIndex;
+                        $isCurrent = ! $isRejected && $idx === $stepIndex;
+                    @endphp
+                    <div class="flex items-start gap-3">
+                        <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-mono font-medium tabular {{ $isDone ? 'bg-positive-soft border-hairline text-positive' : ($isCurrent ? 'bg-accent border-transparent text-accent-fg' : 'bg-raised border-hairline text-ink-muted') }}">
+                            @if ($isDone)
+                                <x-icon name="check" size="14" />
+                            @else
+                                {{ $idx + 1 }}
+                            @endif
+                        </div>
+                        <div class="min-w-0">
+                            <div class="text-sm font-medium {{ $isCurrent || $isDone ? 'text-ink' : 'text-ink-muted' }}">{{ $step['label'] }}</div>
+                            <div class="text-xs text-ink-muted">{{ $step['desc'] }}</div>
+                        </div>
                     </div>
-                @endif
-
-                @if ($document->approval_note)
-                    <div class="pt-4 border-t border-gray-100">
-                        <h3 class="text-sm font-semibold text-gray-700 mb-1">Ý kiến chỉ đạo / Lý do từ chối</h3>
-                        <p class="text-sm text-gray-800 whitespace-pre-line">{{ $document->approval_note }}</p>
-                    </div>
-                @endif
+                @endforeach
             </div>
 
-            <div class="bg-white shadow-sm sm:rounded-lg p-6">
-                <h3 class="text-base font-semibold text-gray-900 mb-3">Tệp đính kèm</h3>
-                @if ($document->attachments->isEmpty())
-                    <p class="text-sm text-gray-500">Chưa có tệp đính kèm.</p>
-                @else
-                    <ul class="divide-y divide-gray-100 text-sm">
-                        @foreach ($document->attachments as $attachment)
-                            <li class="py-3 flex items-center justify-between gap-4">
+            @if ($isRejected)
+                <div class="mt-4 pt-4 border-t border-hairline flex items-start gap-2.5 text-sm text-danger">
+                    <x-icon name="alert-triangle" size="17" class="mt-0.5 shrink-0" />
+                    <div>
+                        <span class="font-medium">Văn bản bị từ chối và trả về Văn thư.</span>
+                        @if ($document->approval_note)
+                            <span class="text-ink">Lý do: {{ $document->approval_note }}</span>
+                        @endif
+                    </div>
+                </div>
+            @endif
+        </section>
+
+        {{-- 2-Column Dossier Layout --}}
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            {{-- Main Content Column --}}
+            <div class="lg:col-span-8 space-y-6">
+                @if ($document->summary || $document->approval_note)
+                    <section class="archival-card p-6 space-y-5">
+                        @if ($document->summary)
+                            <div>
+                                <h2 class="text-sm font-medium text-ink-secondary mb-2">Tóm tắt nội dung</h2>
+                                <p class="text-sm leading-6 text-ink whitespace-pre-line">{{ $document->summary }}</p>
+                            </div>
+                        @endif
+
+                        @if ($document->approval_note)
+                            <div class="{{ $document->summary ? 'pt-5 border-t border-hairline' : '' }}">
+                                <h2 class="text-sm font-medium text-ink-secondary mb-2">
+                                    {{ $isRejected ? 'Lý do từ chối' : 'Ý kiến chỉ đạo của Lãnh đạo' }}
+                                </h2>
+                                <p class="text-sm leading-6 text-ink whitespace-pre-line">{{ $document->approval_note }}</p>
+                            </div>
+                        @endif
+                    </section>
+                @endif
+
+                {{-- Moment #2B: Attachments + SHA-256 Verification Cards --}}
+                <section class="archival-card overflow-hidden">
+                    <div class="px-6 py-4 border-b border-hairline flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-2">
+                            <x-icon name="shield-check" size="18" class="text-accent-text" />
+                            <h2 class="text-base font-medium text-ink">Tệp đính kèm và chứng thực SHA-256</h2>
+                        </div>
+                        <span class="font-mono text-xs text-ink-muted tabular">{{ $document->attachments->count() }} tệp</span>
+                    </div>
+
+                    @if ($document->attachments->isEmpty())
+                        <div class="p-6 text-sm text-ink-secondary">Chưa có tệp đính kèm cho văn bản này.</div>
+                    @else
+                        <ul class="divide-y divide-hairline">
+                            @foreach ($document->attachments as $attachment)
+                                @php
+                                    $ext = strtoupper(pathinfo($attachment->original_name, PATHINFO_EXTENSION) ?: 'FILE');
+                                @endphp
+                                <li class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                    <div class="flex items-start gap-3.5 min-w-0">
+                                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-raised border border-hairline font-mono text-xs font-medium text-ink-secondary">
+                                            {{ $ext }}
+                                        </div>
+                                        <div class="min-w-0 space-y-1">
+                                            <div class="font-medium text-sm text-ink break-all">{{ $attachment->original_name }}</div>
+                                            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-secondary">
+                                                <span class="tabular">{{ number_format($attachment->file_size / 1024, 1) }} KB</span>
+                                                <span class="text-ink-muted">·</span>
+                                                <span x-data="{ copied: false }" class="inline-flex items-center gap-1.5">
+                                                    <span class="text-ink-muted">SHA-256:</span>
+                                                    <code class="rounded bg-raised px-1.5 py-0.5 font-mono text-[11px] text-ink tabular">
+                                                        {{ substr($attachment->file_hash, 0, 16) }}…
+                                                    </code>
+                                                    <button
+                                                        type="button"
+                                                        x-on:click="navigator.clipboard?.writeText(@js($attachment->file_hash)); copied = true; setTimeout(() => copied = false, 1800)"
+                                                        class="inline-flex items-center gap-1 text-xs text-accent-text hover:underline"
+                                                        title="Sao chép đầy đủ mã băm SHA-256"
+                                                    >
+                                                        <span x-show="!copied" class="inline-flex items-center gap-1">
+                                                            <x-icon name="copy" size="12" />
+                                                            <span>Sao chép</span>
+                                                        </span>
+                                                        <span x-show="copied" class="inline-flex items-center gap-1 text-positive" style="display: none;">
+                                                            <x-icon name="check" size="12" />
+                                                            <span>Đã sao chép</span>
+                                                        </span>
+                                                    </button>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="shrink-0">
+                                        @can('downloadAttachment', $document)
+                                            <a
+                                                href="{{ route('documents.attachments.download', [$document, $attachment]) }}"
+                                                class="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-2 rounded-lg border border-hairline bg-surface hover:bg-hover text-xs font-medium text-accent-text transition-colors duration-150 ease-archival"
+                                            >
+                                                <x-icon name="download" size="15" />
+                                                <span>Tải xuống</span>
+                                            </a>
+                                        @else
+                                            <x-badge tone="neutral">
+                                                <x-icon name="lock" size="13" />
+                                                <span>Không có quyền tải</span>
+                                            </x-badge>
+                                        @endcan
+                                    </div>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </section>
+
+                {{-- Leader Approve / Reject Panel --}}
+                @can('approve', $document)
+                    <section
+                        class="archival-card overflow-hidden"
+                        x-data="{ decisionTab: @js($rejectHasErrors ? 'reject' : 'approve'), staffQuery: '' }"
+                    >
+                        <div class="px-6 pt-4 border-b border-hairline flex items-center gap-2">
+                            <button
+                                type="button"
+                                x-on:click="decisionTab = 'approve'"
+                                :class="decisionTab === 'approve' ? 'border-accent text-ink' : 'border-transparent text-ink-secondary hover:text-ink'"
+                                class="pb-3 px-1 border-b-2 text-sm font-medium transition-colors duration-150 ease-archival"
+                            >
+                                Phê duyệt và giao xử lý
+                            </button>
+                            <button
+                                type="button"
+                                x-on:click="decisionTab = 'reject'"
+                                :class="decisionTab === 'reject' ? 'border-danger text-danger' : 'border-transparent text-ink-secondary hover:text-ink'"
+                                class="pb-3 px-3 border-b-2 text-sm font-medium transition-colors duration-150 ease-archival"
+                            >
+                                Từ chối văn bản
+                            </button>
+                        </div>
+
+                        <div x-show="decisionTab === 'approve'" class="p-6">
+                            <form method="POST" action="{{ route('documents.approve', $document) }}" class="space-y-4">
+                                @csrf
                                 <div>
-                                    <div class="font-medium text-gray-900">{{ $attachment->original_name }}</div>
-                                    <div class="text-xs text-gray-500">
-                                        {{ $attachment->mime_type }} · {{ number_format($attachment->file_size / 1024, 1) }} KB · SHA-256: <span class="font-mono">{{ substr($attachment->file_hash, 0, 16) }}...</span>
+                                    <x-input-label for="approval_note" value="Ý kiến chỉ đạo" />
+                                    <textarea
+                                        id="approval_note"
+                                        name="approval_note"
+                                        rows="3"
+                                        placeholder="Nhập ý kiến chỉ đạo chung (nếu có)..."
+                                        class="w-full rounded-lg border border-line-strong bg-surface text-ink text-sm px-3 py-2"
+                                    >{{ old('approval_note') }}</textarea>
+                                    <x-input-error :messages="$errors->get('approval_note')" />
+                                </div>
+
+                                <div>
+                                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                                        <label class="block text-[13px] font-medium text-ink-secondary">
+                                            Phân công chuyên viên (bỏ trống nếu chỉ lưu hành/thông báo)
+                                        </label>
+                                    </div>
+
+                                    @if ($staffCandidates->isNotEmpty())
+                                        <div class="mb-2 relative">
+                                            <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-ink-muted">
+                                                <x-icon name="search" size="14" />
+                                            </span>
+                                            <input
+                                                type="text"
+                                                x-model="staffQuery"
+                                                placeholder="Tìm nhanh chuyên viên theo tên hoặc mã phòng"
+                                                class="min-h-[36px] w-full rounded-lg border border-hairline bg-raised/50 text-sm !pl-9 pr-3 py-1.5"
+                                            />
+                                        </div>
+                                    @endif
+
+                                    <div class="max-h-48 overflow-y-auto rounded-lg border border-line-strong divide-y divide-hairline bg-surface">
+                                        @forelse ($staffCandidates as $staff)
+                                            @php
+                                                $searchText = mb_strtolower($staff->name . ' ' . ($staff->department?->code ?? ''));
+                                                $isChecked = collect(old('assignee_ids', []))->contains($staff->id);
+                                            @endphp
+                                            <label
+                                                x-show="staffQuery.trim() === '' || @js($searchText).includes(staffQuery.trim().toLowerCase())"
+                                                class="flex items-center justify-between gap-3 px-3.5 py-2.5 text-sm hover:bg-hover cursor-pointer"
+                                            >
+                                                <span class="flex items-center gap-2.5 min-w-0">
+                                                    <input
+                                                        type="checkbox"
+                                                        name="assignee_ids[]"
+                                                        value="{{ $staff->id }}"
+                                                        @checked($isChecked)
+                                                        class="h-4 w-4 rounded border-line-strong"
+                                                    />
+                                                    <span class="text-ink truncate">{{ $staff->name }}</span>
+                                                </span>
+                                                <span class="font-mono text-xs text-ink-muted shrink-0">{{ $staff->department?->code ?? 'N/A' }}</span>
+                                            </label>
+                                        @empty
+                                            <div class="px-3.5 py-3 text-xs text-ink-muted">Chưa có chuyên viên khả dụng.</div>
+                                        @endforelse
+                                    </div>
+                                    <x-input-error :messages="$errors->get('assignee_ids')" />
+                                    @foreach ($errors->get('assignee_ids.*') as $messages)
+                                        <x-input-error :messages="$messages" />
+                                    @endforeach
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <x-input-label for="permission" value="Quyền hạn giao việc" />
+                                        <select id="permission" name="permission" class="min-h-[42px] w-full">
+                                            <option value="process" @selected(old('permission', 'process') === 'process')>Xử lý</option>
+                                            <option value="view" @selected(old('permission') === 'view')>Chỉ xem</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <x-input-label for="instruction" value="Ghi chú giao việc" />
+                                        <x-text-input id="instruction" name="instruction" type="text" class="w-full" :value="old('instruction')" placeholder="Yêu cầu cụ thể cho người nhận" />
                                     </div>
                                 </div>
-                                @can('downloadAttachment', $document)
-                                    <a href="{{ route('documents.attachments.download', [$document, $attachment]) }}"
-                                       class="px-3 py-1.5 bg-indigo-50 text-indigo-700 rounded-md text-xs font-semibold hover:bg-indigo-100">
-                                        Tải xuống
-                                    </a>
-                                @else
-                                    <span class="text-xs text-gray-400">Không có quyền tải</span>
-                                @endcan
-                            </li>
-                        @endforeach
-                    </ul>
+
+                                <div class="pt-2">
+                                    <x-primary-button>
+                                        <x-icon name="check-circle" size="16" />
+                                        <span>Phê duyệt văn bản</span>
+                                    </x-primary-button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div x-show="decisionTab === 'reject'" class="p-6" style="display: none;">
+                            <form method="POST" action="{{ route('documents.reject', $document) }}" class="space-y-4">
+                                @csrf
+                                <div>
+                                    <x-input-label for="reject_note" value="Lý do từ chối (bắt buộc)" />
+                                    <textarea
+                                        id="reject_note"
+                                        name="approval_note"
+                                        rows="4"
+                                        required
+                                        placeholder="Nêu rõ lý do để Văn thư điều chỉnh hoặc bổ sung hồ sơ..."
+                                        class="w-full rounded-lg border border-line-strong bg-surface text-ink text-sm px-3 py-2"
+                                    >{{ old('approval_note') }}</textarea>
+                                    <x-input-error :messages="$errors->get('approval_note')" />
+                                </div>
+
+                                <x-danger-button>
+                                    <x-icon name="x" size="16" />
+                                    <span>Từ chối và trả về Văn thư</span>
+                                </x-danger-button>
+                            </form>
+                        </div>
+                    </section>
+                @endcan
+
+                {{-- Assignments & Progress --}}
+                @if ($document->assignments->isNotEmpty())
+                    <section class="archival-card overflow-hidden">
+                        <div class="px-6 py-4 border-b border-hairline flex items-center justify-between gap-3">
+                            <h2 class="text-base font-medium text-ink">Phân công và tiến độ xử lý</h2>
+                            <span class="font-mono text-xs text-ink-muted tabular">{{ $document->assignments->count() }} người</span>
+                        </div>
+
+                        <div class="divide-y divide-hairline">
+                            @foreach ($document->assignments as $assignment)
+                                @php
+                                    $assignTone = match ($assignment->status?->value) {
+                                        'completed' => 'positive',
+                                        'in_progress' => 'accent',
+                                        default => 'neutral',
+                                    };
+                                @endphp
+                                <div class="p-5 space-y-4">
+                                    <div class="flex flex-wrap items-start justify-between gap-3">
+                                        <div>
+                                            <div class="flex flex-wrap items-center gap-2">
+                                                <span class="font-medium text-sm text-ink">{{ $assignment->user?->name }}</span>
+                                                <span class="font-mono text-xs text-ink-muted">{{ $assignment->user?->department?->code ?? '-' }}</span>
+                                                <x-badge tone="neutral">{{ $assignment->permission?->label() }}</x-badge>
+                                            </div>
+                                            @if ($assignment->instruction)
+                                                <p class="mt-1 text-[13px] text-ink-secondary">Chỉ đạo: {{ $assignment->instruction }}</p>
+                                            @endif
+                                            @if ($assignment->progress_note)
+                                                <p class="mt-1 text-[13px] text-ink">Kết quả: {{ $assignment->progress_note }}</p>
+                                            @endif
+                                        </div>
+
+                                        <div class="flex items-center gap-2">
+                                            @if ($assignment->is_read)
+                                                <x-badge tone="positive" dot>Đã xem</x-badge>
+                                            @else
+                                                <x-badge tone="neutral" dot>Chưa xem</x-badge>
+                                            @endif
+                                            <x-badge :tone="$assignTone">{{ $assignment->status?->label() }}</x-badge>
+                                        </div>
+                                    </div>
+
+                                    @can('process', [$document, $assignment])
+                                        <form
+                                            method="POST"
+                                            action="{{ route('documents.assignments.progress', [$document, $assignment]) }}"
+                                            class="rounded-xl border border-hairline bg-raised/60 p-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-end"
+                                        >
+                                            @csrf
+                                            <div class="md:col-span-3">
+                                                <x-input-label for="status_{{ $assignment->id }}" value="Cập nhật trạng thái" />
+                                                <select id="status_{{ $assignment->id }}" name="status" class="min-h-[40px] w-full">
+                                                    <option value="in_progress" @selected($assignment->status?->value === 'in_progress')>Đang xử lý</option>
+                                                    <option value="completed">Hoàn thành</option>
+                                                </select>
+                                            </div>
+                                            <div class="md:col-span-6">
+                                                <x-input-label for="progress_note_{{ $assignment->id }}" value="Báo cáo kết quả (bắt buộc khi Hoàn thành)" />
+                                                <x-text-input
+                                                    id="progress_note_{{ $assignment->id }}"
+                                                    name="progress_note"
+                                                    type="text"
+                                                    class="w-full min-h-[40px]"
+                                                    :value="old('progress_note', $assignment->progress_note)"
+                                                    placeholder="Nhập nội dung kết quả thực hiện..."
+                                                />
+                                                <x-input-error :messages="$errors->get('progress_note')" />
+                                            </div>
+                                            <div class="md:col-span-3">
+                                                <x-primary-button class="w-full">Lưu tiến độ</x-primary-button>
+                                            </div>
+                                        </form>
+                                    @endcan
+                                </div>
+                            @endforeach
+                        </div>
+                    </section>
                 @endif
             </div>
 
-            @can('approve', $document)
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div class="bg-white shadow-sm sm:rounded-lg p-6">
-                        <h3 class="text-base font-semibold text-gray-900 mb-3">Phê duyệt &amp; Giao xử lý</h3>
-                        <form method="POST" action="{{ route('documents.approve', $document) }}" class="space-y-4">
-                            @csrf
-                            <div>
-                                <x-input-label for="approval_note" value="Ý kiến chỉ đạo" />
-                                <textarea id="approval_note" name="approval_note" rows="3" class="mt-1 block w-full rounded-md border-gray-300 text-sm">{{ old('approval_note') }}</textarea>
-                                <x-input-error :messages="$errors->get('approval_note')" class="mt-1" />
-                            </div>
+            {{-- Metadata Sidebar Column --}}
+            <aside class="lg:col-span-4 archival-card p-6 lg:sticky lg:top-[84px]">
+                <h2 class="text-base font-medium text-ink mb-4">Thông tin hồ sơ</h2>
 
-                            <div>
-                                <x-input-label for="assignee_ids" value="Phân công chuyên viên (bỏ trống nếu chỉ lưu hành/thông báo)" />
-                                <select id="assignee_ids" name="assignee_ids[]" multiple size="4" class="mt-1 block w-full rounded-md border-gray-300 text-sm">
-                                    @foreach ($staffCandidates as $staff)
-                                        <option value="{{ $staff->id }}">{{ $staff->name }} ({{ $staff->department?->code ?? 'N/A' }})</option>
-                                    @endforeach
-                                </select>
-                                <x-input-error :messages="$errors->get('assignee_ids')" class="mt-1" />
-                                @foreach ($errors->get('assignee_ids.*') as $messages)
-                                    <x-input-error :messages="$messages" class="mt-1" />
-                                @endforeach
-                            </div>
-
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                                <div>
-                                    <x-input-label for="permission" value="Quyền hạn" />
-                                    <select id="permission" name="permission" class="mt-1 block w-full rounded-md border-gray-300 text-sm">
-                                        <option value="process">Xử lý</option>
-                                        <option value="view">Chỉ xem</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <x-input-label for="instruction" value="Ghi chú giao việc" />
-                                    <x-text-input id="instruction" name="instruction" type="text" class="mt-1 block w-full text-sm" :value="old('instruction')" />
-                                </div>
-                            </div>
-
-                            <button type="submit" class="px-4 py-2 bg-emerald-600 text-white rounded-md text-xs font-semibold uppercase hover:bg-emerald-700">
-                                Phê duyệt văn bản
-                            </button>
-                        </form>
+                <dl class="divide-y divide-hairline text-sm">
+                    <div class="py-3 flex items-start justify-between gap-4">
+                        <dt class="text-ink-secondary">Loại văn bản</dt>
+                        <dd class="font-medium text-ink text-right">{{ $document->type?->label() }}</dd>
                     </div>
-
-                    <div class="bg-white shadow-sm sm:rounded-lg p-6">
-                        <h3 class="text-base font-semibold text-red-700 mb-3">Từ chối văn bản</h3>
-                        <form method="POST" action="{{ route('documents.reject', $document) }}" class="space-y-4">
-                            @csrf
-                            <div>
-                                <x-input-label for="reject_note" value="Lý do từ chối (bắt buộc)" />
-                                <textarea id="reject_note" name="approval_note" rows="4" required class="mt-1 block w-full rounded-md border-gray-300 text-sm">{{ old('approval_note') }}</textarea>
-                                <x-input-error :messages="$errors->get('approval_note')" class="mt-1" />
-                            </div>
-
-                            <button type="submit" class="px-4 py-2 bg-red-600 text-white rounded-md text-xs font-semibold uppercase hover:bg-red-700">
-                                Từ chối &amp; Trả về Văn thư
-                            </button>
-                        </form>
+                    <div class="py-3 flex items-start justify-between gap-4">
+                        <dt class="text-ink-secondary">Phòng chủ trì</dt>
+                        <dd class="font-medium text-ink text-right">{{ $document->department?->name ?? '-' }}</dd>
                     </div>
-                </div>
-            @endcan
-            @if ($document->assignments->isNotEmpty())
-                <div class="bg-white shadow-sm sm:rounded-lg p-6 space-y-4">
-                    <h3 class="text-base font-semibold text-gray-900">Phân công &amp; Tiến độ Xử lý</h3>
-                    <div class="overflow-x-auto">
-                        <table class="min-w-full text-sm">
-                            <thead class="bg-gray-50 text-gray-600">
-                                <tr>
-                                    <th class="px-3 py-2 text-left">Chuyên viên</th>
-                                    <th class="px-3 py-2 text-left">Phòng ban</th>
-                                    <th class="px-3 py-2 text-left">Quyền</th>
-                                    <th class="px-3 py-2 text-left">Chỉ đạo</th>
-                                    <th class="px-3 py-2 text-left">Đã xem</th>
-                                    <th class="px-3 py-2 text-left">Tiến độ</th>
-                                    <th class="px-3 py-2 text-left">Kết quả</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-gray-100">
-                                @foreach ($document->assignments as $assignment)
-                                    <tr>
-                                        <td class="px-3 py-2 font-medium">{{ $assignment->user?->name }}</td>
-                                        <td class="px-3 py-2">{{ $assignment->user?->department?->code ?? '-' }}</td>
-                                        <td class="px-3 py-2">{{ $assignment->permission?->label() }}</td>
-                                        <td class="px-3 py-2">{{ $assignment->instruction ?? '-' }}</td>
-                                        <td class="px-3 py-2">
-                                            @if ($assignment->is_read)
-                                                <span class="inline-flex px-2 py-0.5 rounded-full text-xs bg-emerald-50 text-emerald-700">Đã xem</span>
-                                            @else
-                                                <span class="inline-flex px-2 py-0.5 rounded-full text-xs bg-gray-100 text-gray-600">Chưa xem</span>
-                                            @endif
-                                        </td>
-                                        <td class="px-3 py-2">
-                                            <span class="inline-flex px-2 py-0.5 rounded-full text-xs bg-indigo-50 text-indigo-700">
-                                                {{ $assignment->status?->label() }}
-                                            </span>
-                                        </td>
-                                        <td class="px-3 py-2 text-gray-700">{{ $assignment->progress_note ?? '-' }}</td>
-                                    </tr>
-
-                                    @can('process', [$document, $assignment])
-                                        <tr class="bg-indigo-50/40">
-                                            <td colspan="7" class="px-4 py-4">
-                                                <form method="POST" action="{{ route('documents.assignments.progress', [$document, $assignment]) }}" class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
-                                                    @csrf
-                                                    <div>
-                                                        <x-input-label for="status_{{ $assignment->id }}" value="Cập nhật trạng thái" />
-                                                        <select id="status_{{ $assignment->id }}" name="status" class="mt-1 block w-full rounded-md border-gray-300 text-sm">
-                                                            <option value="in_progress" @selected($assignment->status?->value === 'in_progress')>Đang xử lý</option>
-                                                            <option value="completed">Hoàn thành</option>
-                                                        </select>
-                                                    </div>
-                                                    <div class="md:col-span-2">
-                                                        <x-input-label for="progress_note_{{ $assignment->id }}" value="Báo cáo kết quả (bắt buộc khi Hoàn thành)" />
-                                                        <x-text-input id="progress_note_{{ $assignment->id }}" name="progress_note" type="text" class="mt-1 block w-full text-sm" :value="old('progress_note', $assignment->progress_note)" />
-                                                        <x-input-error :messages="$errors->get('progress_note')" class="mt-1" />
-                                                    </div>
-                                                    <div>
-                                                        <button type="submit" class="w-full px-4 py-2 bg-indigo-600 text-white rounded-md text-xs font-semibold uppercase hover:bg-indigo-700">
-                                                            Lưu tiến độ
-                                                        </button>
-                                                    </div>
-                                                </form>
-                                            </td>
-                                        </tr>
-                                    @endcan
-                                @endforeach
-                            </tbody>
-                        </table>
+                    <div class="py-3 flex items-start justify-between gap-4">
+                        <dt class="text-ink-secondary">Phòng nhận (nội bộ)</dt>
+                        <dd class="font-medium text-ink text-right">{{ $document->targetDepartment?->name ?? '-' }}</dd>
                     </div>
-                </div>
-            @endif
+                    <div class="py-3 flex items-start justify-between gap-4">
+                        <dt class="text-ink-secondary">Ngày ban hành</dt>
+                        <dd class="font-mono text-ink text-right tabular">{{ $document->issued_date?->format('d/m/Y') }}</dd>
+                    </div>
+                    <div class="py-3 flex items-start justify-between gap-4">
+                        <dt class="text-ink-secondary">Hạn xử lý</dt>
+                        <dd class="font-mono text-ink text-right tabular">{{ $document->deadline?->format('d/m/Y') ?? 'Không có' }}</dd>
+                    </div>
+                    <div class="py-3 flex items-start justify-between gap-4">
+                        <dt class="text-ink-secondary">Người lập</dt>
+                        <dd class="font-medium text-ink text-right">{{ $document->creator?->name }}</dd>
+                    </div>
+                    <div class="py-3 flex items-start justify-between gap-4">
+                        <dt class="text-ink-secondary">Lãnh đạo duyệt</dt>
+                        <dd class="font-medium text-ink text-right">{{ $document->approver?->name ?? '-' }}</dd>
+                    </div>
+                </dl>
+            </aside>
         </div>
     </div>
+
+    @can('delete', $document)
+        <x-modal name="confirm-delete-document" maxWidth="md" focusable>
+            <form method="POST" action="{{ route('documents.destroy', $document) }}" class="p-6 space-y-4">
+                @csrf
+                @method('DELETE')
+
+                <div class="flex items-start gap-3">
+                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-danger-soft text-danger">
+                        <x-icon name="trash-2" size="18" />
+                    </div>
+                    <div>
+                        <h3 class="text-base font-medium text-ink">Xác nhận xóa văn bản</h3>
+                        <p class="mt-1 text-sm text-ink-secondary">
+                            Bạn chắc chắn muốn xóa văn bản <span class="font-mono font-medium text-ink">{{ $document->document_number }}</span>? Thao tác này sẽ được ghi vào nhật ký kiểm toán.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-end gap-3 pt-2">
+                    <x-secondary-button x-on:click="$dispatch('close')">Hủy</x-secondary-button>
+                    <x-danger-button>Xác nhận xóa</x-danger-button>
+                </div>
+            </form>
+        </x-modal>
+    @endcan
 </x-app-layout>

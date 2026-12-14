@@ -1,93 +1,157 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            Nhật ký Kiểm toán (Audit Log — Bất biến)
-        </h2>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="min-w-0">
+                <h1 class="text-lg font-medium text-ink truncate">Nhật ký Kiểm toán</h1>
+                <p class="text-xs text-ink-secondary tabular">
+                    {{ number_format($auditLogs->total()) }} bản ghi lưu vết thao tác hệ thống
+                </p>
+            </div>
+
+            <x-badge tone="accent">
+                <x-icon name="shield-check" size="14" />
+                <span>Bất biến · Chỉ đọc</span>
+            </x-badge>
+        </div>
     </x-slot>
 
-    <div class="py-8">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
-            <form method="GET" action="{{ route('admin.audit-logs.index') }}" class="bg-white p-4 rounded-lg shadow-sm grid grid-cols-1 md:grid-cols-6 gap-3">
-                <select name="action" class="rounded-md border-gray-300 text-sm">
-                    <option value="">-- Tất cả sự kiện --</option>
+    @php
+        $hasLogFilters = request()->filled('action')
+            || request()->filled('user_id')
+            || request()->filled('actor_role')
+            || request()->filled('from_date')
+            || request()->filled('to_date');
+    @endphp
+
+    <div class="space-y-6">
+        <form method="GET" action="{{ route('admin.audit-logs.index') }}" class="archival-card p-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+            <div class="md:col-span-3">
+                <x-input-label for="filter_action" value="Sự kiện" />
+                <select id="filter_action" name="action" class="min-h-[40px] w-full font-mono text-xs">
+                    <option value="">Tất cả sự kiện</option>
                     @foreach ($actions as $action)
                         <option value="{{ $action }}" @selected(request('action') === $action)>{{ $action }}</option>
                     @endforeach
                 </select>
+            </div>
 
-                <select name="user_id" class="rounded-md border-gray-300 text-sm">
-                    <option value="">-- Tất cả tác nhân --</option>
+            <div class="md:col-span-3">
+                <x-input-label for="filter_user" value="Tác nhân" />
+                <select id="filter_user" name="user_id" class="min-h-[40px] w-full">
+                    <option value="">Tất cả người dùng</option>
                     @foreach ($users as $u)
                         <option value="{{ $u->id }}" @selected((int) request('user_id') === $u->id)>{{ $u->name }} ({{ $u->email }})</option>
                     @endforeach
                 </select>
+            </div>
 
-                <select name="actor_role" class="rounded-md border-gray-300 text-sm">
-                    <option value="">-- Vai trò --</option>
+            <div class="md:col-span-2">
+                <x-input-label for="filter_role" value="Vai trò" />
+                <select id="filter_role" name="actor_role" class="min-h-[40px] w-full">
+                    <option value="">Tất cả vai trò</option>
                     @foreach ($roles as $role)
                         <option value="{{ $role->value }}" @selected(request('actor_role') === $role->value)>{{ $role->label() }}</option>
                     @endforeach
                 </select>
+            </div>
 
-                <input type="date" name="from_date" value="{{ request('from_date') }}" class="rounded-md border-gray-300 text-sm" />
-                <input type="date" name="to_date" value="{{ request('to_date') }}" class="rounded-md border-gray-300 text-sm" />
+            <div class="md:col-span-2">
+                <x-input-label for="from_date" value="Từ ngày" />
+                <x-text-input id="from_date" type="date" name="from_date" :value="request('from_date')" class="min-h-[40px] w-full tabular" />
+            </div>
 
-                <div class="flex gap-2">
-                    <button type="submit" class="px-4 py-2 bg-gray-800 text-white rounded-md text-xs font-semibold uppercase hover:bg-gray-700">Lọc</button>
-                    <a href="{{ route('admin.audit-logs.index') }}" class="px-3 py-2 bg-gray-100 text-gray-700 rounded-md text-xs font-semibold uppercase">Đặt lại</a>
-                </div>
-            </form>
+            <div class="md:col-span-2">
+                <x-input-label for="to_date" value="Đến ngày" />
+                <x-text-input id="to_date" type="date" name="to_date" :value="request('to_date')" class="min-h-[40px] w-full tabular" />
+            </div>
 
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+            <div class="md:col-span-12 flex items-center justify-end gap-2 pt-1">
+                @if ($hasLogFilters)
+                    <a
+                        href="{{ route('admin.audit-logs.index') }}"
+                        class="inline-flex items-center justify-center min-h-[38px] px-3.5 rounded-lg border border-hairline bg-surface hover:bg-hover text-sm font-medium text-ink-secondary hover:text-ink transition-colors duration-150 ease-archival"
+                    >
+                        Đặt lại
+                    </a>
+                @endif
+                <x-primary-button class="min-h-[38px]">Lọc nhật ký</x-primary-button>
+            </div>
+        </form>
+
+        <div class="archival-card overflow-hidden">
+            @if ($auditLogs->isEmpty())
+                <x-empty-state icon="scroll-text" title="Không có bản ghi nhật ký phù hợp" />
+            @else
                 <div class="overflow-x-auto">
-                    <table class="min-w-full text-xs">
-                        <thead class="bg-gray-50 text-gray-600">
+                    <table class="archival-table">
+                        <thead>
                             <tr>
-                                <th class="px-3 py-3 text-left">Thời gian</th>
-                                <th class="px-3 py-3 text-left">Sự kiện</th>
-                                <th class="px-3 py-3 text-left">Tác nhân</th>
-                                <th class="px-3 py-3 text-left">Vai trò</th>
-                                <th class="px-3 py-3 text-left">Đối tượng</th>
-                                <th class="px-3 py-3 text-left">Chi tiết (Mới / Cũ)</th>
-                                <th class="px-3 py-3 text-left">IP</th>
+                                <th>Thời gian</th>
+                                <th>Sự kiện</th>
+                                <th>Tác nhân</th>
+                                <th>Đối tượng</th>
+                                <th>Chi tiết thay đổi</th>
+                                <th>IP</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-gray-100">
-                            @forelse ($auditLogs as $log)
-                                <tr class="hover:bg-gray-50 align-top">
-                                    <td class="px-3 py-2 whitespace-nowrap text-gray-600">{{ $log->created_at?->format('d/m/Y H:i:s') }}</td>
-                                    <td class="px-3 py-2 font-mono font-semibold text-gray-900">{{ $log->action }}</td>
-                                    <td class="px-3 py-2">{{ $log->user?->email ?? 'Khách / Hệ thống' }}</td>
-                                    <td class="px-3 py-2">{{ $log->actor_role ?? '-' }}</td>
-                                    <td class="px-3 py-2 font-mono">
+                        <tbody>
+                            @foreach ($auditLogs as $log)
+                                @php
+                                    $actionTone = match (true) {
+                                        in_array($log->action, ['ACCESS_DENIED', 'USER_LOCKED', 'LOGIN_FAILED', 'LOGIN_BLOCKED_INACTIVE', 'ACCOUNT_TEMP_LOCKED', 'FILE_INTEGRITY_FAILED'], true) => 'danger',
+                                        in_array($log->action, ['APPROVE_DOC', 'LOGIN_SUCCESS', 'USER_UNLOCKED'], true) => 'positive',
+                                        $log->action === 'REJECT_DOC' => 'warning',
+                                        default => 'neutral',
+                                    };
+                                @endphp
+                                <tr class="align-top">
+                                    <td class="whitespace-nowrap font-mono text-xs text-ink-secondary tabular">
+                                        {{ $log->created_at?->format('d/m/Y H:i:s') }}
+                                    </td>
+                                    <td class="whitespace-nowrap">
+                                        <x-badge :tone="$actionTone" mono>{{ $log->action }}</x-badge>
+                                    </td>
+                                    <td class="whitespace-nowrap">
+                                        <div class="text-sm text-ink">{{ $log->user?->email ?? 'Khách / Hệ thống' }}</div>
+                                        <div class="text-xs text-ink-muted">{{ $log->actor_role ?? '-' }}</div>
+                                    </td>
+                                    <td class="whitespace-nowrap font-mono text-xs text-ink-secondary">
                                         @if ($log->target_type)
                                             {{ class_basename($log->target_type) }}#{{ $log->target_id }}
                                         @else
                                             -
                                         @endif
                                     </td>
-                                    <td class="px-3 py-2 font-mono text-gray-700 max-w-md break-words">
+                                    <td class="max-w-md font-mono text-xs text-ink-secondary break-words space-y-1">
                                         @if ($log->old_values)
-                                            <div>Cũ: {{ json_encode($log->old_values, JSON_UNESCAPED_UNICODE) }}</div>
+                                            <div>
+                                                <span class="text-ink-muted">Cũ:</span>
+                                                <span class="text-ink">{{ json_encode($log->old_values, JSON_UNESCAPED_UNICODE) }}</span>
+                                            </div>
                                         @endif
                                         @if ($log->new_values)
-                                            <div>Mới: {{ json_encode($log->new_values, JSON_UNESCAPED_UNICODE) }}</div>
+                                            <div>
+                                                <span class="text-ink-muted">Mới:</span>
+                                                <span class="text-ink">{{ json_encode($log->new_values, JSON_UNESCAPED_UNICODE) }}</span>
+                                            </div>
+                                        @endif
+                                        @if (! $log->old_values && ! $log->new_values)
+                                            <span class="text-ink-muted">-</span>
                                         @endif
                                     </td>
-                                    <td class="px-3 py-2 text-gray-500">{{ $log->ip_address }}</td>
+                                    <td class="whitespace-nowrap font-mono text-xs text-ink-muted tabular">{{ $log->ip_address }}</td>
                                 </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="7" class="px-4 py-6 text-center text-gray-500">Không có bản ghi nhật ký phù hợp.</td>
-                                </tr>
-                            @endforelse
+                            @endforeach
                         </tbody>
                     </table>
                 </div>
-                <div class="p-4 border-t border-gray-100">
-                    {{ $auditLogs->links() }}
-                </div>
-            </div>
+
+                @if ($auditLogs->hasPages())
+                    <div class="px-4 py-3.5 border-t border-hairline">
+                        {{ $auditLogs->links() }}
+                    </div>
+                @endif
+            @endif
         </div>
     </div>
 </x-app-layout>

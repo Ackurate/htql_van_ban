@@ -3,6 +3,7 @@ import forms from '@tailwindcss/forms';
 
 /** @type {import('tailwindcss').Config} */
 export default {
+    darkMode: 'class',
     content: [
         './vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php',
         './storage/framework/views/*.php',
@@ -12,7 +13,48 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+                sans: ['"IBM Plex Sans"', ...defaultTheme.fontFamily.sans],
+                mono: ['"IBM Plex Mono"', ...defaultTheme.fontFamily.mono],
+            },
+            colors: {
+                canvas: 'var(--bg-canvas)',
+                sidebar: 'var(--bg-sidebar)',
+                surface: 'var(--bg-surface)',
+                raised: 'var(--bg-raised)',
+                hover: 'var(--bg-hover)',
+                hairline: 'var(--border-hairline)',
+                'line-strong': 'var(--border-strong)',
+                ink: {
+                    DEFAULT: 'var(--text-primary)',
+                    secondary: 'var(--text-secondary)',
+                    muted: 'var(--text-muted)',
+                },
+                accent: {
+                    DEFAULT: 'var(--accent)',
+                    hover: 'var(--accent-hover)',
+                    fg: 'var(--accent-fg)',
+                    soft: 'var(--accent-soft)',
+                    text: 'var(--accent-text)',
+                },
+                positive: {
+                    DEFAULT: 'var(--semantic-positive)',
+                    soft: 'var(--semantic-positive-soft)',
+                },
+                warning: {
+                    DEFAULT: 'var(--semantic-warning)',
+                    soft: 'var(--semantic-warning-soft)',
+                },
+                danger: {
+                    DEFAULT: 'var(--semantic-danger)',
+                    soft: 'var(--semantic-danger-soft)',
+                },
+            },
+            boxShadow: {
+                card: 'var(--shadow-card)',
+                float: 'var(--shadow-float)',
+            },
+            transitionTimingFunction: {
+                archival: 'cubic-bezier(0.22, 1, 0.36, 1)',
             },
         },
     },

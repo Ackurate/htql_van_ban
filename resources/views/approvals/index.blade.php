@@ -1,54 +1,99 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            Hàng chờ Phê duyệt Văn bản
-        </h2>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="min-w-0">
+                <h1 class="text-lg font-medium text-ink truncate">Hàng chờ Phê duyệt Văn bản</h1>
+                <p class="text-xs text-ink-secondary tabular">
+                    {{ number_format($documents->total()) }} văn bản thuộc phòng ban đang chờ xem xét
+                </p>
+            </div>
+        </div>
     </x-slot>
 
-    <div class="py-8">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+    <div class="space-y-6">
+        @if (session('status'))
+            <x-alert type="success">{{ session('status') }}</x-alert>
+        @endif
+
+        <div class="archival-card overflow-hidden">
+            @if ($documents->isEmpty())
+                <x-empty-state
+                    icon="check-circle"
+                    title="Không có văn bản nào đang chờ duyệt"
+                    description="Tất cả văn bản trình duyệt thuộc phòng ban của bạn đã được xử lý."
+                />
+            @else
                 <div class="overflow-x-auto">
-                    <table class="min-w-full text-sm">
-                        <thead class="bg-gray-50 text-gray-600">
+                    <table class="archival-table">
+                        <thead>
                             <tr>
-                                <th class="px-4 py-3 text-left">Số hiệu</th>
-                                <th class="px-4 py-3 text-left">Trích yếu</th>
-                                <th class="px-4 py-3 text-left">Loại</th>
-                                <th class="px-4 py-3 text-left">Độ mật</th>
-                                <th class="px-4 py-3 text-left">Người trình</th>
-                                <th class="px-4 py-3 text-left">Ngày ban hành</th>
-                                <th class="px-4 py-3 text-right">Thao tác</th>
+                                <th>Số hiệu</th>
+                                <th>Trích yếu</th>
+                                <th>Loại</th>
+                                <th>Độ mật</th>
+                                <th>Người trình</th>
+                                <th>Ban hành / Hạn</th>
+                                <th class="text-right">Thao tác</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-gray-100">
-                            @forelse ($documents as $doc)
-                                <tr class="hover:bg-gray-50">
-                                    <td class="px-4 py-3 font-medium text-gray-900">{{ $doc->document_number }}</td>
-                                    <td class="px-4 py-3">{{ $doc->title }}</td>
-                                    <td class="px-4 py-3">{{ $doc->type?->label() }}</td>
-                                    <td class="px-4 py-3">{{ $doc->confidentiality?->label() }}</td>
-                                    <td class="px-4 py-3">{{ $doc->creator?->name }}</td>
-                                    <td class="px-4 py-3">{{ $doc->issued_date?->format('d/m/Y') }}</td>
-                                    <td class="px-4 py-3 text-right">
-                                        <a href="{{ route('documents.show', $doc) }}"
-                                           class="px-3 py-1.5 bg-indigo-600 text-white rounded-md text-xs font-semibold hover:bg-indigo-700">
-                                            Xem &amp; Duyệt
+                        <tbody>
+                            @foreach ($documents as $doc)
+                                @php
+                                    $confDot = match ($doc->confidentiality?->value) {
+                                        'secret' => 'bg-danger',
+                                        'confidential' => 'bg-warning',
+                                        default => 'bg-ink-muted/50',
+                                    };
+                                    $confTone = match ($doc->confidentiality?->value) {
+                                        'secret' => 'danger',
+                                        'confidential' => 'warning',
+                                        default => 'neutral',
+                                    };
+                                @endphp
+                                <tr>
+                                    <td class="whitespace-nowrap">
+                                        <div class="inline-flex items-center gap-2">
+                                            <span class="h-2 w-2 rounded-full {{ $confDot }}"></span>
+                                            <span class="font-mono text-[13px] font-medium text-ink tabular">{{ $doc->document_number }}</span>
+                                        </div>
+                                    </td>
+                                    <td class="max-w-md">
+                                        <a href="{{ route('documents.show', $doc) }}" class="font-medium text-ink hover:text-accent-text hover:underline line-clamp-1">
+                                            {{ $doc->title }}
+                                        </a>
+                                    </td>
+                                    <td class="whitespace-nowrap text-ink-secondary">{{ $doc->type?->label() }}</td>
+                                    <td class="whitespace-nowrap">
+                                        <x-badge :tone="$confTone" dot>{{ $doc->confidentiality?->label() }}</x-badge>
+                                    </td>
+                                    <td class="whitespace-nowrap text-ink">{{ $doc->creator?->name }}</td>
+                                    <td class="whitespace-nowrap tabular">
+                                        <div class="font-mono text-xs text-ink">{{ $doc->issued_date?->format('d/m/Y') }}</div>
+                                        @if ($doc->deadline)
+                                            <div class="mt-0.5 font-mono text-xs text-ink-muted">Hạn: {{ $doc->deadline->format('d/m/Y') }}</div>
+                                        @endif
+                                    </td>
+                                    <td class="whitespace-nowrap text-right">
+                                        <a
+                                            href="{{ route('documents.show', $doc) }}"
+                                            class="inline-flex items-center gap-1.5 min-h-[36px] px-3.5 py-1.5 rounded-lg bg-accent hover:bg-accent-hover text-accent-fg text-xs font-medium transition-colors duration-150 ease-archival"
+                                        >
+                                            <span>Xem và duyệt</span>
+                                            <x-icon name="chevron-right" size="14" />
                                         </a>
                                     </td>
                                 </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="7" class="px-4 py-6 text-center text-gray-500">Không có văn bản nào đang chờ duyệt.</td>
-                                </tr>
-                            @endforelse
+                            @endforeach
                         </tbody>
                     </table>
                 </div>
-                <div class="p-4 border-t border-gray-100">
-                    {{ $documents->links() }}
-                </div>
-            </div>
+
+                @if ($documents->hasPages())
+                    <div class="px-4 py-3.5 border-t border-hairline">
+                        {{ $documents->links() }}
+                    </div>
+                @endif
+            @endif
         </div>
     </div>
 </x-app-layout>

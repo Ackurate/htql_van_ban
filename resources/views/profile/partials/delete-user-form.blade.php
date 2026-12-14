@@ -1,54 +1,43 @@
-<section class="space-y-6">
+<section class="space-y-4">
     <header>
-        <h2 class="text-lg font-medium text-gray-900">
-            {{ __('Delete Account') }}
-        </h2>
-
-        <p class="mt-1 text-sm text-gray-600">
-            {{ __('Once your account is deleted, all of its resources and data will be permanently deleted. Before deleting your account, please download any data or information that you wish to retain.') }}
+        <h2 class="text-base font-medium text-ink">Xóa tài khoản</h2>
+        <p class="mt-1 text-sm text-ink-secondary">
+            Khi xóa tài khoản, toàn bộ thông tin liên quan sẽ bị gỡ bỏ vĩnh viễn. Hãy xác nhận kỹ trước khi thực hiện.
         </p>
     </header>
 
     <x-danger-button
         x-data=""
         x-on:click.prevent="$dispatch('open-modal', 'confirm-user-deletion')"
-    >{{ __('Delete Account') }}</x-danger-button>
+    >Xóa tài khoản</x-danger-button>
 
     <x-modal name="confirm-user-deletion" :show="$errors->userDeletion->isNotEmpty()" focusable>
-        <form method="post" action="{{ route('profile.destroy') }}" class="p-6">
+        <form method="post" action="{{ route('profile.destroy') }}" class="p-6 space-y-4">
             @csrf
             @method('delete')
 
-            <h2 class="text-lg font-medium text-gray-900">
-                {{ __('Are you sure you want to delete your account?') }}
-            </h2>
-
-            <p class="mt-1 text-sm text-gray-600">
-                {{ __('Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.') }}
-            </p>
-
-            <div class="mt-6">
-                <x-input-label for="password" value="{{ __('Password') }}" class="sr-only" />
-
-                <x-text-input
-                    id="password"
-                    name="password"
-                    type="password"
-                    class="mt-1 block w-3/4"
-                    placeholder="{{ __('Password') }}"
-                />
-
-                <x-input-error :messages="$errors->userDeletion->get('password')" class="mt-2" />
+            <div>
+                <h3 class="text-base font-medium text-ink">Xác nhận xóa tài khoản?</h3>
+                <p class="mt-1 text-sm text-ink-secondary">
+                    Vui lòng nhập mật khẩu hiện tại để xác nhận thao tác xóa vĩnh viễn tài khoản của bạn.
+                </p>
             </div>
 
-            <div class="mt-6 flex justify-end">
-                <x-secondary-button x-on:click="$dispatch('close')">
-                    {{ __('Cancel') }}
-                </x-secondary-button>
+            <div>
+                <x-input-label for="delete_account_password" value="Mật khẩu" class="sr-only" />
+                <x-text-input
+                    id="delete_account_password"
+                    name="password"
+                    type="password"
+                    class="w-full"
+                    placeholder="Nhập mật khẩu để xác nhận"
+                />
+                <x-input-error :messages="$errors->userDeletion->get('password')" />
+            </div>
 
-                <x-danger-button class="ms-3">
-                    {{ __('Delete Account') }}
-                </x-danger-button>
+            <div class="flex justify-end gap-3 pt-2">
+                <x-secondary-button x-on:click="$dispatch('close')">Hủy</x-secondary-button>
+                <x-danger-button>Xác nhận xóa</x-danger-button>
             </div>
         </form>
     </x-modal>
