@@ -2,8 +2,8 @@
     <x-slot name="header">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="min-w-0">
-                <h1 class="text-lg font-medium text-ink truncate">Quản lý Phòng ban</h1>
-                <p class="text-xs text-ink-secondary tabular">{{ $departments->count() }} đơn vị trong cơ cấu tổ chức</p>
+                <h1 class="text-lg font-medium text-ink truncate">Quản lý Đơn vị trực thuộc</h1>
+                <p class="text-xs text-ink-secondary tabular">{{ $departments->count() }} Khoa, Phòng, Trung tâm thuộc Trường</p>
             </div>
         </div>
     </x-slot>
@@ -30,25 +30,25 @@
 
         {{-- Create Department Card --}}
         <section class="archival-card p-6">
-            <h2 class="text-base font-medium text-ink mb-4">Thêm phòng ban mới</h2>
+            <h2 class="text-base font-medium text-ink mb-4">Thêm đơn vị trực thuộc mới</h2>
             <form method="POST" action="{{ route('admin.departments.store') }}" class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
                 @csrf
                 <div class="md:col-span-3">
-                    <x-input-label for="code" value="Mã phòng (VD: P_CNTT)" />
-                    <x-text-input id="code" name="code" type="text" class="w-full font-mono" :value="old('code')" placeholder="P_KETOAN" required />
+                    <x-input-label for="code" value="Mã đơn vị (VD: K_CNTT)" />
+                    <x-text-input id="code" name="code" type="text" class="w-full font-mono" :value="old('code')" placeholder="P_KHTC" required />
                     <x-input-error :messages="$errors->get('code')" />
                 </div>
 
                 <div class="md:col-span-6">
-                    <x-input-label for="name" value="Tên phòng ban" />
-                    <x-text-input id="name" name="name" type="text" class="w-full" :value="old('name')" placeholder="Phòng Tài chính - Kế toán" required />
+                    <x-input-label for="name" value="Tên đơn vị" />
+                    <x-text-input id="name" name="name" type="text" class="w-full" :value="old('name')" placeholder="Phòng Kế hoạch - Tài chính" required />
                     <x-input-error :messages="$errors->get('name')" />
                 </div>
 
                 <div class="md:col-span-3 md:pt-[27px]">
                     <x-primary-button class="w-full min-h-[42px]">
                         <x-icon name="plus" size="16" />
-                        <span>Thêm phòng ban</span>
+                        <span>Thêm đơn vị</span>
                     </x-primary-button>
                 </div>
             </form>
@@ -57,14 +57,14 @@
         {{-- Departments Table --}}
         <section class="archival-card overflow-hidden">
             @if ($departments->isEmpty())
-                <x-empty-state icon="building-2" title="Chưa có phòng ban nào" />
+                <x-empty-state icon="building-2" title="Chưa có đơn vị trực thuộc nào" />
             @else
                 <div class="overflow-x-auto">
                     <table class="archival-table">
                         <thead>
                             <tr>
                                 <th>Mã đơn vị</th>
-                                <th>Tên phòng ban</th>
+                                <th>Tên đơn vị trực thuộc</th>
                                 <th>Nhân sự</th>
                                 <th>Trạng thái</th>
                                 <th class="text-right">Thao tác</th>
@@ -113,17 +113,17 @@
                 @method('PUT')
 
                 <div>
-                    <h3 class="text-base font-medium text-ink">Cập nhật phòng ban</h3>
+                    <h3 class="text-base font-medium text-ink">Cập nhật đơn vị trực thuộc</h3>
                     <p class="mt-0.5 text-sm text-ink-secondary">Điều chỉnh mã đơn vị, tên gọi hoặc trạng thái hoạt động.</p>
                 </div>
 
                 <div>
-                    <x-input-label for="modal_dept_code" value="Mã phòng ban" />
+                    <x-input-label for="modal_dept_code" value="Mã đơn vị" />
                     <x-text-input id="modal_dept_code" name="code" type="text" x-model="editCode" class="w-full font-mono" required />
                 </div>
 
                 <div>
-                    <x-input-label for="modal_dept_name" value="Tên phòng ban" />
+                    <x-input-label for="modal_dept_name" value="Tên đơn vị" />
                     <x-text-input id="modal_dept_name" name="name" type="text" x-model="editName" class="w-full" required />
                 </div>
 

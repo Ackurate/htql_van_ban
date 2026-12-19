@@ -3,7 +3,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="min-w-0">
                 <h1 class="text-lg font-medium text-ink truncate">Quản lý Tài khoản Người dùng</h1>
-                <p class="text-xs text-ink-secondary tabular">{{ number_format($users->total()) }} tài khoản trong hệ thống</p>
+                <p class="text-xs text-ink-secondary tabular">{{ number_format($users->total()) }} tài khoản cán bộ, giảng viên trong hệ thống</p>
             </div>
 
             <a
@@ -53,7 +53,7 @@
                             <tr>
                                 <th>Họ và tên</th>
                                 <th>Vai trò</th>
-                                <th>Phòng ban</th>
+                                <th>Đơn vị trực thuộc</th>
                                 <th>Trạng thái</th>
                                 <th class="text-right">Thao tác</th>
                             </tr>

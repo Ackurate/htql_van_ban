@@ -4,7 +4,7 @@
             <div class="min-w-0">
                 <h1 class="text-lg font-medium text-ink truncate">Hàng chờ Phê duyệt Văn bản</h1>
                 <p class="text-xs text-ink-secondary tabular">
-                    {{ number_format($documents->total()) }} văn bản thuộc phòng ban đang chờ xem xét
+                    {{ number_format($documents->total()) }} văn bản thuộc đơn vị đang chờ xem xét
                 </p>
             </div>
         </div>
@@ -20,7 +20,7 @@
                 <x-empty-state
                     icon="check-circle"
                     title="Không có văn bản nào đang chờ duyệt"
-                    description="Tất cả văn bản trình duyệt thuộc phòng ban của bạn đã được xử lý."
+                    description="Tất cả văn bản trình duyệt thuộc đơn vị của bạn đã được xử lý."
                 />
             @else
                 <div class="overflow-x-auto">
@@ -42,7 +42,7 @@
                                     $confDot = match ($doc->confidentiality?->value) {
                                         'secret' => 'bg-danger',
                                         'confidential' => 'bg-warning',
-                                        default => 'bg-ink-muted/50',
+                                        default => 'bg-ink-muted',
                                     };
                                     $confTone = match ($doc->confidentiality?->value) {
                                         'secret' => 'danger',

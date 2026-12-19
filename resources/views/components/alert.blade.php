@@ -7,7 +7,7 @@
     $wrapperClasses = match ($type) {
         'error' => 'bg-danger-soft text-danger border-hairline',
         'warning' => 'bg-warning-soft text-warning border-hairline',
-        'info' => 'bg-accent-soft text-accent-text border-hairline',
+        'info' => 'bg-info-soft text-info border-hairline',
         default => 'bg-positive-soft text-positive border-hairline',
     };
 

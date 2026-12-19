@@ -12,8 +12,8 @@ enum ConfidentialityLevel: string
     {
         return match ($this) {
             self::Normal => 'Thường',
-            self::Confidential => 'Mật',
-            self::Secret => 'Tối mật',
+            self::Confidential => 'Hạn chế',
+            self::Secret => 'Mật',
         };
     }
 }

@@ -12,10 +12,10 @@ enum UserRole: string
     public function label(): string
     {
         return match ($this) {
-            self::Admin => 'Quản trị viên',
-            self::Clerk => 'Văn thư',
-            self::Leader => 'Lãnh đạo',
-            self::Staff => 'Chuyên viên',
+            self::Admin => 'Quản trị hệ thống',
+            self::Clerk => 'Văn thư Trường',
+            self::Leader => 'Lãnh đạo đơn vị',
+            self::Staff => 'Cán bộ / Giảng viên',
         };
     }
 }

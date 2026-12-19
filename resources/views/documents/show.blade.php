@@ -6,7 +6,7 @@
     };
     $statusTone = match ($document->status?->value) {
         'pending_approval' => 'warning',
-        'approved' => 'accent',
+        'approved' => 'info',
         'rejected' => 'danger',
         'archived' => 'positive',
         default => 'neutral',
@@ -20,8 +20,8 @@
         default => 0,
     };
     $workflowSteps = [
-        ['label' => 'Bản nháp', 'desc' => 'Văn thư khởi tạo'],
-        ['label' => 'Chờ duyệt', 'desc' => 'Trình lãnh đạo'],
+        ['label' => 'Bản nháp', 'desc' => 'Văn thư Trường tạo'],
+        ['label' => 'Chờ duyệt', 'desc' => 'Trình lãnh đạo đơn vị'],
         ['label' => 'Đang xử lý', 'desc' => 'Phân công thực hiện'],
         ['label' => 'Hoàn thành', 'desc' => 'Lưu trữ hồ sơ'],
     ];
@@ -118,7 +118,7 @@
                 <div class="mt-4 pt-4 border-t border-hairline flex items-start gap-2.5 text-sm text-danger">
                     <x-icon name="alert-triangle" size="17" class="mt-0.5 shrink-0" />
                     <div>
-                        <span class="font-medium">Văn bản bị từ chối và trả về Văn thư.</span>
+                        <span class="font-medium">Văn bản bị từ chối và trả về Văn thư Trường.</span>
                         @if ($document->approval_note)
                             <span class="text-ink">Lý do: {{ $document->approval_note }}</span>
                         @endif
@@ -269,7 +269,7 @@
                                 <div>
                                     <div class="flex items-center justify-between gap-2 mb-1.5">
                                         <label class="block text-[13px] font-medium text-ink-secondary">
-                                            Phân công chuyên viên (bỏ trống nếu chỉ lưu hành/thông báo)
+                                            Phân công cán bộ / giảng viên (bỏ trống nếu chỉ lưu hành/thông báo)
                                         </label>
                                     </div>
 
@@ -281,7 +281,7 @@
                                             <input
                                                 type="text"
                                                 x-model="staffQuery"
-                                                placeholder="Tìm nhanh chuyên viên theo tên hoặc mã phòng"
+                                                placeholder="Tìm nhanh cán bộ, giảng viên theo tên hoặc mã đơn vị"
                                                 class="min-h-[36px] w-full rounded-lg border border-hairline bg-raised/50 text-sm !pl-9 pr-3 py-1.5"
                                             />
                                         </div>
@@ -310,7 +310,7 @@
                                                 <span class="font-mono text-xs text-ink-muted shrink-0">{{ $staff->department?->code ?? 'N/A' }}</span>
                                             </label>
                                         @empty
-                                            <div class="px-3.5 py-3 text-xs text-ink-muted">Chưa có chuyên viên khả dụng.</div>
+                                            <div class="px-3.5 py-3 text-xs text-ink-muted">Chưa có cán bộ / giảng viên khả dụng.</div>
                                         @endforelse
                                     </div>
                                     <x-input-error :messages="$errors->get('assignee_ids')" />
@@ -352,7 +352,7 @@
                                         name="approval_note"
                                         rows="4"
                                         required
-                                        placeholder="Nêu rõ lý do để Văn thư điều chỉnh hoặc bổ sung hồ sơ..."
+                                        placeholder="Nêu rõ lý do để Văn thư Trường điều chỉnh hoặc bổ sung hồ sơ..."
                                         class="w-full rounded-lg border border-line-strong bg-surface text-ink text-sm px-3 py-2"
                                     >{{ old('approval_note') }}</textarea>
                                     <x-input-error :messages="$errors->get('approval_note')" />
@@ -360,7 +360,7 @@
 
                                 <x-danger-button>
                                     <x-icon name="x" size="16" />
-                                    <span>Từ chối và trả về Văn thư</span>
+                                    <span>Từ chối và trả về Văn thư Trường</span>
                                 </x-danger-button>
                             </form>
                         </div>
@@ -380,7 +380,7 @@
                                 @php
                                     $assignTone = match ($assignment->status?->value) {
                                         'completed' => 'positive',
-                                        'in_progress' => 'accent',
+                                        'in_progress' => 'info',
                                         default => 'neutral',
                                     };
                                 @endphp
@@ -458,11 +458,11 @@
                         <dd class="font-medium text-ink text-right">{{ $document->type?->label() }}</dd>
                     </div>
                     <div class="py-3 flex items-start justify-between gap-4">
-                        <dt class="text-ink-secondary">Phòng chủ trì</dt>
+                        <dt class="text-ink-secondary">Đơn vị chủ trì</dt>
                         <dd class="font-medium text-ink text-right">{{ $document->department?->name ?? '-' }}</dd>
                     </div>
                     <div class="py-3 flex items-start justify-between gap-4">
-                        <dt class="text-ink-secondary">Phòng nhận (nội bộ)</dt>
+                        <dt class="text-ink-secondary">Đơn vị nhận (nội bộ)</dt>
                         <dd class="font-medium text-ink text-right">{{ $document->targetDepartment?->name ?? '-' }}</dd>
                     </div>
                     <div class="py-3 flex items-start justify-between gap-4">
@@ -478,7 +478,7 @@
                         <dd class="font-medium text-ink text-right">{{ $document->creator?->name }}</dd>
                     </div>
                     <div class="py-3 flex items-start justify-between gap-4">
-                        <dt class="text-ink-secondary">Lãnh đạo duyệt</dt>
+                        <dt class="text-ink-secondary">Lãnh đạo đơn vị duyệt</dt>
                         <dd class="font-medium text-ink text-right">{{ $document->approver?->name ?? '-' }}</dd>
                     </div>
                 </dl>

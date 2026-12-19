@@ -58,7 +58,7 @@ class DocumentWorkflowController extends Controller
 
         return redirect()
             ->route('documents.show', $document)
-            ->with('status', 'Đã từ chối văn bản và trả về Văn thư.');
+            ->with('status', 'Đã từ chối văn bản và trả về Văn thư Trường.');
     }
 
     public function updateProgress(

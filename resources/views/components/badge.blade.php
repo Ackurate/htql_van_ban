@@ -7,6 +7,7 @@
 @php
     $toneClasses = match ($tone) {
         'accent' => 'bg-accent-soft text-accent-text border-hairline',
+        'info' => 'bg-info-soft text-info border-hairline',
         'positive' => 'bg-positive-soft text-positive border-hairline',
         'warning' => 'bg-warning-soft text-warning border-hairline',
         'danger' => 'bg-danger-soft text-danger border-hairline',
@@ -15,6 +16,7 @@
 
     $dotClasses = match ($tone) {
         'accent' => 'bg-accent-text',
+        'info' => 'bg-info',
         'positive' => 'bg-positive',
         'warning' => 'bg-warning',
         'danger' => 'bg-danger',

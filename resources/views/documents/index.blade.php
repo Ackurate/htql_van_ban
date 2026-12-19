@@ -49,12 +49,12 @@
                         value="{{ request('q') }}"
                         placeholder="Tìm theo số hiệu hoặc trích yếu"
                         aria-label="Tìm theo số hiệu hoặc trích yếu"
-                        class="min-h-[40px] w-full rounded-lg border border-line-strong bg-surface text-ink text-sm !pl-10 pr-3 py-2"
+                        class="h-[42px] w-full rounded-lg border border-line-strong bg-surface text-ink text-sm !pl-10 pr-3 py-2"
                     />
                 </div>
 
                 <div class="md:col-span-2">
-                    <select name="type" aria-label="Loại văn bản" class="min-h-[40px] w-full">
+                    <select name="type" aria-label="Loại văn bản" class="h-[42px] w-full">
                         <option value="">Loại văn bản</option>
                         @foreach ($types as $type)
                             <option value="{{ $type->value }}" @selected(request('type') === $type->value)>{{ $type->label() }}</option>
@@ -63,7 +63,7 @@
                 </div>
 
                 <div class="md:col-span-2">
-                    <select name="status" aria-label="Trạng thái" class="min-h-[40px] w-full">
+                    <select name="status" aria-label="Trạng thái" class="h-[42px] w-full">
                         <option value="">Trạng thái</option>
                         @foreach ($statuses as $status)
                             <option value="{{ $status->value }}" @selected(request('status') === $status->value)>{{ $status->label() }}</option>
@@ -72,7 +72,7 @@
                 </div>
 
                 <div class="md:col-span-2">
-                    <select name="confidentiality" aria-label="Độ mật" class="min-h-[40px] w-full">
+                    <select name="confidentiality" aria-label="Độ mật" class="h-[42px] w-full">
                         <option value="">Độ mật</option>
                         @foreach ($confidentialities as $level)
                             <option value="{{ $level->value }}" @selected(request('confidentiality') === $level->value)>{{ $level->label() }}</option>
@@ -80,23 +80,9 @@
                     </select>
                 </div>
 
-                <div class="md:col-span-2 flex items-center gap-2">
-                    <x-primary-button class="flex-1">Lọc</x-primary-button>
-                    @if ($hasActiveFilters)
-                        <a
-                            href="{{ route('documents.index') }}"
-                            class="inline-flex items-center justify-center min-h-[40px] px-3 rounded-lg border border-hairline bg-surface hover:bg-hover text-sm font-medium text-ink-secondary hover:text-ink transition-colors duration-150 ease-archival"
-                        >
-                            Đặt lại
-                        </a>
-                    @endif
-                </div>
-            </div>
-
-            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-                <div class="w-full sm:w-80">
-                    <select name="department_id" aria-label="Phòng ban" class="min-h-[38px] w-full text-sm">
-                        <option value="">Tất cả phòng ban</option>
+                <div class="md:col-span-2">
+                    <select name="department_id" aria-label="Đơn vị trực thuộc" class="h-[42px] w-full">
+                        <option value="">Tất cả đơn vị</option>
                         @foreach ($departments as $dept)
                             <option value="{{ $dept->id }}" @selected((int) request('department_id') === $dept->id)>
                                 {{ $dept->code }} — {{ $dept->name }}
@@ -104,13 +90,29 @@
                         @endforeach
                     </select>
                 </div>
+            </div>
 
-                @if (Auth::user()->isStaff())
-                    <label class="inline-flex items-center gap-2 text-sm text-ink-secondary cursor-pointer select-none">
-                        <input type="checkbox" name="assigned" value="me" @checked(request('assigned') === 'me') class="h-4 w-4 rounded border-line-strong">
-                        <span>Chỉ hiển thị văn bản được giao cho tôi</span>
-                    </label>
-                @endif
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                <div>
+                    @if (Auth::user()->isStaff())
+                        <label class="inline-flex items-center gap-2 text-sm text-ink-secondary cursor-pointer select-none">
+                            <input type="checkbox" name="assigned" value="me" @checked(request('assigned') === 'me') class="h-4 w-4 rounded border-line-strong">
+                            <span>Chỉ hiển thị văn bản được giao cho tôi</span>
+                        </label>
+                    @endif
+                </div>
+
+                <div class="flex items-center gap-2 ms-auto">
+                    @if ($hasActiveFilters)
+                        <a
+                            href="{{ route('documents.index') }}"
+                            class="inline-flex items-center justify-center min-h-[40px] px-3.5 rounded-lg border border-hairline bg-surface hover:bg-hover text-sm font-medium text-ink-secondary hover:text-ink transition-colors duration-150 ease-archival"
+                        >
+                            Đặt lại
+                        </a>
+                    @endif
+                    <x-primary-button class="min-w-[88px]">Lọc</x-primary-button>
+                </div>
             </div>
         </form>
 
@@ -146,7 +148,7 @@
                             <tr>
                                 <th>Số hiệu</th>
                                 <th>Trích yếu</th>
-                                <th>Phòng ban</th>
+                                <th>Đơn vị</th>
                                 <th>Độ mật</th>
                                 <th>Trạng thái</th>
                                 <th>Ban hành / Hạn xử lý</th>
@@ -158,7 +160,7 @@
                                     $confDot = match ($doc->confidentiality?->value) {
                                         'secret' => 'bg-danger',
                                         'confidential' => 'bg-warning',
-                                        default => 'bg-ink-muted/50',
+                                        default => 'bg-ink-muted',
                                     };
                                     $confTone = match ($doc->confidentiality?->value) {
                                         'secret' => 'danger',
@@ -167,7 +169,7 @@
                                     };
                                     $statusTone = match ($doc->status?->value) {
                                         'pending_approval' => 'warning',
-                                        'approved' => 'accent',
+                                        'approved' => 'info',
                                         'rejected' => 'danger',
                                         'archived' => 'positive',
                                         default => 'neutral',

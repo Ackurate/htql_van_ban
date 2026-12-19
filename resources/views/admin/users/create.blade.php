@@ -10,7 +10,7 @@
             </a>
             <div class="min-w-0">
                 <h1 class="text-lg font-medium text-ink truncate">Tạo Tài khoản Người dùng</h1>
-                <p class="text-xs text-ink-secondary truncate">Cấp tài khoản mới và gán vai trò RBAC theo phòng ban</p>
+                <p class="text-xs text-ink-secondary truncate">Cấp tài khoản mới và gán vai trò theo đơn vị thuộc VLUTE</p>
             </div>
         </div>
     </x-slot>
@@ -29,14 +29,14 @@
 
                     <div>
                         <x-input-label for="email" value="Email đăng nhập" />
-                        <x-text-input id="email" name="email" type="email" class="w-full" :value="old('email')" required />
+                        <x-text-input id="email" name="email" type="email" class="w-full" :value="old('email')" placeholder="canbo@vlute.edu.vn" required />
                         <x-input-error :messages="$errors->get('email')" />
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                        <x-input-label for="role" value="Vai trò RBAC" />
+                        <x-input-label for="role" value="Vai trò hệ thống" />
                         <select id="role" name="role" class="min-h-[42px] w-full">
                             @foreach ($roles as $role)
                                 <option value="{{ $role->value }}" @selected(old('role') === $role->value)>{{ $role->label() }}</option>
@@ -46,9 +46,9 @@
                     </div>
 
                     <div>
-                        <x-input-label for="department_id" value="Phòng ban" />
+                        <x-input-label for="department_id" value="Đơn vị trực thuộc" />
                         <select id="department_id" name="department_id" class="min-h-[42px] w-full">
-                            <option value="">Không thuộc phòng ban</option>
+                            <option value="">Không thuộc đơn vị cụ thể (Toàn Trường)</option>
                             @foreach ($departments as $dept)
                                 <option value="{{ $dept->id }}" @selected((int) old('department_id') === $dept->id)>
                                     {{ $dept->code }} — {{ $dept->name }}

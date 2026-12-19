@@ -46,7 +46,7 @@ class DepartmentController extends Controller
 
         return redirect()
             ->route('admin.departments.index')
-            ->with('status', 'Đã thêm phòng ban.');
+            ->with('status', 'Đã thêm đơn vị trực thuộc.');
     }
 
     public function update(UpdateDepartmentRequest $request, Department $department): RedirectResponse
@@ -79,6 +79,6 @@ class DepartmentController extends Controller
 
         return redirect()
             ->route('admin.departments.index')
-            ->with('status', 'Đã cập nhật phòng ban.');
+            ->with('status', 'Đã cập nhật đơn vị trực thuộc.');
     }
 }

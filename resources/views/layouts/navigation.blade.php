@@ -6,10 +6,13 @@
 @endphp
 
 @if (! $hideBrandHeader)
-    <div class="flex h-[60px] shrink-0 items-center justify-between px-4 border-b border-hairline">
-        <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 text-ink focus-visible:outline-none">
-            <x-application-logo class="h-6 w-6 text-accent-text" />
-            <span class="text-[15px] font-semibold tracking-tight">Quản lý Văn bản</span>
+    <div class="flex h-[68px] shrink-0 items-center px-4 border-b border-hairline">
+        <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 text-ink min-w-0 focus-visible:outline-none">
+            <x-application-logo class="h-8 w-8 shrink-0" />
+            <div class="min-w-0">
+                <span class="block text-[14px] font-semibold tracking-tight text-ink leading-tight truncate">VLUTE · Quản lý Văn bản</span>
+                <span class="block text-[11px] text-ink-muted leading-tight truncate">ĐH Công nghệ Kỹ thuật Vĩnh Long</span>
+            </div>
         </a>
     </div>
 @endif
@@ -21,7 +24,7 @@
             <a
                 href="{{ route('dashboard') }}"
                 @if (request()->routeIs('dashboard')) aria-current="page" @endif
-                class="flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium transition-colors duration-150 ease-archival {{ request()->routeIs('dashboard') ? 'bg-raised text-ink border border-hairline' : 'text-ink-secondary hover:bg-hover hover:text-ink border border-transparent' }}"
+                class="flex h-11 lg:h-10 items-center gap-2.5 rounded-lg px-2.5 text-sm transition-colors duration-150 ease-archival {{ request()->routeIs('dashboard') ? 'bg-accent-soft text-accent-text border border-accent-border font-semibold' : 'text-ink-secondary hover:bg-hover hover:text-ink border border-transparent font-medium' }}"
             >
                 <x-icon name="layout-dashboard" size="17" class="{{ request()->routeIs('dashboard') ? 'text-accent-text' : 'text-ink-muted' }}" />
                 <span class="truncate">Bảng điều khiển</span>
@@ -37,7 +40,7 @@
                     <a
                         href="{{ route('documents.index') }}"
                         @if ($isDocumentsList) aria-current="page" @endif
-                        class="flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium transition-colors duration-150 ease-archival {{ $isDocumentsList ? 'bg-raised text-ink border border-hairline' : 'text-ink-secondary hover:bg-hover hover:text-ink border border-transparent' }}"
+                        class="flex h-11 lg:h-10 items-center gap-2.5 rounded-lg px-2.5 text-sm transition-colors duration-150 ease-archival {{ $isDocumentsList ? 'bg-accent-soft text-accent-text border border-accent-border font-semibold' : 'text-ink-secondary hover:bg-hover hover:text-ink border border-transparent font-medium' }}"
                     >
                         <x-icon name="file-text" size="17" class="{{ $isDocumentsList ? 'text-accent-text' : 'text-ink-muted' }}" />
                         <span class="truncate">Danh sách văn bản</span>
@@ -48,7 +51,7 @@
                     <a
                         href="{{ route('documents.create') }}"
                         @if (request()->routeIs('documents.create')) aria-current="page" @endif
-                        class="flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium transition-colors duration-150 ease-archival {{ request()->routeIs('documents.create') ? 'bg-raised text-ink border border-hairline' : 'text-ink-secondary hover:bg-hover hover:text-ink border border-transparent' }}"
+                        class="flex h-11 lg:h-10 items-center gap-2.5 rounded-lg px-2.5 text-sm transition-colors duration-150 ease-archival {{ request()->routeIs('documents.create') ? 'bg-accent-soft text-accent-text border border-accent-border font-semibold' : 'text-ink-secondary hover:bg-hover hover:text-ink border border-transparent font-medium' }}"
                     >
                         <x-icon name="file-plus" size="17" class="{{ request()->routeIs('documents.create') ? 'text-accent-text' : 'text-ink-muted' }}" />
                         <span class="truncate">Tiếp nhận văn bản</span>
@@ -59,7 +62,7 @@
                     <a
                         href="{{ route('approvals.index') }}"
                         @if (request()->routeIs('approvals.*')) aria-current="page" @endif
-                        class="flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium transition-colors duration-150 ease-archival {{ request()->routeIs('approvals.*') ? 'bg-raised text-ink border border-hairline' : 'text-ink-secondary hover:bg-hover hover:text-ink border border-transparent' }}"
+                        class="flex h-11 lg:h-10 items-center gap-2.5 rounded-lg px-2.5 text-sm transition-colors duration-150 ease-archival {{ request()->routeIs('approvals.*') ? 'bg-accent-soft text-accent-text border border-accent-border font-semibold' : 'text-ink-secondary hover:bg-hover hover:text-ink border border-transparent font-medium' }}"
                     >
                         <x-icon name="check-circle" size="17" class="{{ request()->routeIs('approvals.*') ? 'text-accent-text' : 'text-ink-muted' }}" />
                         <span class="truncate">Hàng chờ phê duyệt</span>
@@ -70,7 +73,7 @@
                     <a
                         href="{{ route('documents.index', ['assigned' => 'me']) }}"
                         @if ($isAssignedFilter) aria-current="page" @endif
-                        class="flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium transition-colors duration-150 ease-archival {{ $isAssignedFilter ? 'bg-raised text-ink border border-hairline' : 'text-ink-secondary hover:bg-hover hover:text-ink border border-transparent' }}"
+                        class="flex h-11 lg:h-10 items-center gap-2.5 rounded-lg px-2.5 text-sm transition-colors duration-150 ease-archival {{ $isAssignedFilter ? 'bg-accent-soft text-accent-text border border-accent-border font-semibold' : 'text-ink-secondary hover:bg-hover hover:text-ink border border-transparent font-medium' }}"
                     >
                         <x-icon name="inbox" size="17" class="{{ $isAssignedFilter ? 'text-accent-text' : 'text-ink-muted' }}" />
                         <span class="truncate">Việc được giao</span>
@@ -88,7 +91,7 @@
                     <a
                         href="{{ route('admin.users.index') }}"
                         @if (request()->routeIs('admin.users.*')) aria-current="page" @endif
-                        class="flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium transition-colors duration-150 ease-archival {{ request()->routeIs('admin.users.*') ? 'bg-raised text-ink border border-hairline' : 'text-ink-secondary hover:bg-hover hover:text-ink border border-transparent' }}"
+                        class="flex h-11 lg:h-10 items-center gap-2.5 rounded-lg px-2.5 text-sm transition-colors duration-150 ease-archival {{ request()->routeIs('admin.users.*') ? 'bg-accent-soft text-accent-text border border-accent-border font-semibold' : 'text-ink-secondary hover:bg-hover hover:text-ink border border-transparent font-medium' }}"
                     >
                         <x-icon name="users" size="17" class="{{ request()->routeIs('admin.users.*') ? 'text-accent-text' : 'text-ink-muted' }}" />
                         <span class="truncate">Tài khoản người dùng</span>
@@ -99,10 +102,10 @@
                     <a
                         href="{{ route('admin.departments.index') }}"
                         @if (request()->routeIs('admin.departments.*')) aria-current="page" @endif
-                        class="flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium transition-colors duration-150 ease-archival {{ request()->routeIs('admin.departments.*') ? 'bg-raised text-ink border border-hairline' : 'text-ink-secondary hover:bg-hover hover:text-ink border border-transparent' }}"
+                        class="flex h-11 lg:h-10 items-center gap-2.5 rounded-lg px-2.5 text-sm transition-colors duration-150 ease-archival {{ request()->routeIs('admin.departments.*') ? 'bg-accent-soft text-accent-text border border-accent-border font-semibold' : 'text-ink-secondary hover:bg-hover hover:text-ink border border-transparent font-medium' }}"
                     >
                         <x-icon name="building-2" size="17" class="{{ request()->routeIs('admin.departments.*') ? 'text-accent-text' : 'text-ink-muted' }}" />
-                        <span class="truncate">Phòng ban</span>
+                        <span class="truncate">Đơn vị trực thuộc</span>
                     </a>
                 @endif
 
@@ -110,7 +113,7 @@
                     <a
                         href="{{ route('admin.audit-logs.index') }}"
                         @if (request()->routeIs('admin.audit-logs.*')) aria-current="page" @endif
-                        class="flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium transition-colors duration-150 ease-archival {{ request()->routeIs('admin.audit-logs.*') ? 'bg-raised text-ink border border-hairline' : 'text-ink-secondary hover:bg-hover hover:text-ink border border-transparent' }}"
+                        class="flex h-11 lg:h-10 items-center gap-2.5 rounded-lg px-2.5 text-sm transition-colors duration-150 ease-archival {{ request()->routeIs('admin.audit-logs.*') ? 'bg-accent-soft text-accent-text border border-accent-border font-semibold' : 'text-ink-secondary hover:bg-hover hover:text-ink border border-transparent font-medium' }}"
                     >
                         <x-icon name="scroll-text" size="17" class="{{ request()->routeIs('admin.audit-logs.*') ? 'text-accent-text' : 'text-ink-muted' }}" />
                         <span class="truncate">Nhật ký kiểm toán</span>
@@ -121,12 +124,7 @@
     @endif
 </nav>
 
-<div class="shrink-0 border-t border-hairline p-3 space-y-2.5">
-    <div class="flex items-center justify-between px-1">
-        <span class="text-xs font-medium text-ink-muted">Chế độ hiển thị</span>
-        <x-theme-toggle compact />
-    </div>
-
+<div class="shrink-0 border-t border-hairline p-3">
     <div class="rounded-xl border border-hairline bg-surface p-3">
         <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
@@ -143,7 +141,7 @@
         <div class="mt-3 flex items-center gap-1.5 pt-2.5 border-t border-hairline">
             <a
                 href="{{ route('profile.edit') }}"
-                class="shrink-0 inline-flex items-center justify-center gap-1.5 h-8 px-2.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors duration-150 ease-archival {{ request()->routeIs('profile.*') ? 'bg-raised text-ink' : 'text-ink-secondary hover:bg-hover hover:text-ink' }}"
+                class="shrink-0 inline-flex items-center justify-center gap-1.5 h-11 lg:h-8 px-3 lg:px-2.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors duration-150 ease-archival {{ request()->routeIs('profile.*') ? 'bg-raised text-ink' : 'text-ink-secondary hover:bg-hover hover:text-ink' }}"
             >
                 <x-icon name="user" size="14" class="text-ink-muted" />
                 <span>Hồ sơ</span>
@@ -153,7 +151,7 @@
                 @csrf
                 <button
                     type="submit"
-                    class="w-full inline-flex items-center justify-center gap-1.5 h-8 px-2.5 rounded-lg text-xs font-medium whitespace-nowrap text-ink-secondary hover:bg-danger-soft hover:text-danger transition-colors duration-150 ease-archival"
+                    class="w-full inline-flex items-center justify-center gap-1.5 h-11 lg:h-8 px-3 lg:px-2.5 rounded-lg text-xs font-medium whitespace-nowrap text-ink-secondary hover:bg-danger-soft hover:text-danger transition-colors duration-150 ease-archival"
                 >
                     <x-icon name="log-out" size="14" />
                     <span>Đăng xuất</span>

@@ -79,7 +79,7 @@
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
-                        <x-input-label for="department_id" value="Phòng ban chủ trì" />
+                        <x-input-label for="department_id" value="Đơn vị chủ trì" />
                         <select id="department_id" name="department_id" class="min-h-[42px] w-full" required>
                             @foreach ($departments as $dept)
                                 <option value="{{ $dept->id }}" @selected((int) old('department_id', $document->department_id) === $dept->id)>
@@ -91,7 +91,7 @@
                     </div>
 
                     <div>
-                        <x-input-label for="target_department_id" value="Phòng nhận (văn bản nội bộ)" />
+                        <x-input-label for="target_department_id" value="Đơn vị nhận (văn bản nội bộ)" />
                         <select
                             id="target_department_id"
                             name="target_department_id"

@@ -35,7 +35,7 @@
             <section class="archival-card p-6 space-y-5">
                 <div class="border-b border-hairline pb-4">
                     <h2 class="text-base font-medium text-ink">Thông tin đăng ký và phân loại</h2>
-                    <p class="mt-0.5 text-[13px] text-ink-secondary">Nhập số hiệu, trích yếu nội dung và phạm vi phòng ban xử lý.</p>
+                    <p class="mt-0.5 text-[13px] text-ink-secondary">Nhập số hiệu, trích yếu nội dung và phạm vi đơn vị xử lý.</p>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -47,7 +47,7 @@
                             type="text"
                             class="w-full font-mono"
                             :value="old('document_number')"
-                            placeholder="VD: 124/CV-CNTT"
+                            placeholder="VD: 124/TB-ĐHCNKTVL"
                             required
                         />
                         <x-input-error :messages="$errors->get('document_number')" />
@@ -80,9 +80,9 @@
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
-                        <x-input-label for="department_id" value="Phòng ban chủ trì" />
-                        <select id="department_id" name="department_id" class="min-h-[42px] w-full" required>
-                            <option value="">Chọn phòng ban</option>
+                        <x-input-label for="department_id" value="Đơn vị chủ trì" />
+                        <select id="department_id" name="department_id" class="h-[42px] w-full" required>
+                            <option value="">Chọn đơn vị</option>
                             @foreach ($departments as $dept)
                                 <option value="{{ $dept->id }}" @selected((int) old('department_id') === $dept->id)>
                                     {{ $dept->code }} — {{ $dept->name }}
@@ -93,11 +93,11 @@
                     </div>
 
                     <div>
-                        <x-input-label for="target_department_id" value="Phòng nhận (văn bản nội bộ)" />
+                        <x-input-label for="target_department_id" value="Đơn vị nhận (văn bản nội bộ)" />
                         <select
                             id="target_department_id"
                             name="target_department_id"
-                            class="min-h-[42px] w-full transition-opacity duration-150"
+                            class="h-[42px] w-full transition-opacity duration-150"
                             :class="docType === 'internal' ? 'border-accent' : 'opacity-70'"
                         >
                             <option value="">Không áp dụng</option>
@@ -108,14 +108,14 @@
                             @endforeach
                         </select>
                         <p x-show="docType === 'internal'" class="mt-1 text-xs text-accent-text" style="display: none;">
-                            Bắt buộc chọn phòng nhận cho văn bản luân chuyển nội bộ.
+                            Bắt buộc chọn đơn vị nhận cho văn bản luân chuyển nội bộ.
                         </p>
                         <x-input-error :messages="$errors->get('target_department_id')" />
                     </div>
 
                     <div>
                         <x-input-label for="confidentiality" value="Mức độ mật" />
-                        <select id="confidentiality" name="confidentiality" class="min-h-[42px] w-full">
+                        <select id="confidentiality" name="confidentiality" class="h-[42px] w-full">
                             @foreach ($confidentialities as $level)
                                 <option value="{{ $level->value }}" @selected(old('confidentiality', 'normal') === $level->value)>{{ $level->label() }}</option>
                             @endforeach
@@ -225,7 +225,7 @@
                         />
                         <div>
                             <div class="text-sm font-medium text-ink">Gửi trình duyệt ngay sau khi lưu</div>
-                            <div class="text-xs text-ink-secondary">Văn bản sẽ chuyển sang trạng thái Chờ duyệt để Lãnh đạo phòng ban xem xét ngay.</div>
+                            <div class="text-xs text-ink-secondary">Văn bản sẽ chuyển sang trạng thái Chờ duyệt để Lãnh đạo đơn vị xem xét ngay.</div>
                         </div>
                     </label>
                 </div>

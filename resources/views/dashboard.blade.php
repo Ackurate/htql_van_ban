@@ -8,7 +8,7 @@
                     @if ($user->department)
                         · {{ $user->department->name }}
                     @else
-                        · Toàn hệ thống
+                        · Toàn Trường (VLUTE)
                     @endif
                 </p>
             </div>
@@ -72,9 +72,9 @@
                 </div>
 
                 <div class="archival-card p-5 flex flex-col justify-between">
-                    <div class="text-[13px] font-medium text-ink-secondary">Phòng ban</div>
+                    <div class="text-[13px] font-medium text-ink-secondary">Đơn vị trực thuộc</div>
                     <div class="mt-3 text-3xl font-medium leading-none text-ink tabular">{{ number_format($stats['departments_total']) }}</div>
-                    <div class="mt-2 text-xs text-ink-muted">Đơn vị hành chính và chuyên môn</div>
+                    <div class="mt-2 text-xs text-ink-muted">Khoa, Phòng, Trung tâm thuộc Trường</div>
                 </div>
 
                 <div class="archival-card p-5 flex flex-col justify-between">
@@ -112,7 +112,7 @@
                                 @php
                                     $pct = max(4, (int) round(($item['count'] / $maxAuditCount) * 100));
                                     $isSecurityAlert = in_array($item['action'], ['ACCESS_DENIED', 'USER_LOCKED', 'LOGIN_FAILED', 'LOGIN_BLOCKED_INACTIVE', 'ACCOUNT_TEMP_LOCKED', 'FILE_INTEGRITY_FAILED'], true);
-                                    $barClass = $isSecurityAlert ? 'bg-danger' : ($loop->first ? 'bg-accent' : 'bg-ink-muted/45');
+                                    $barClass = $isSecurityAlert ? 'bg-danger' : ($loop->first ? 'bg-accent' : 'bg-brand-slate');
                                 @endphp
                                 <div class="grid grid-cols-12 items-center gap-3">
                                     <div class="col-span-5 sm:col-span-4 truncate font-mono text-xs text-ink-secondary" title="{{ $item['action'] }}">
@@ -134,7 +134,7 @@
 
                 <section class="lg:col-span-4 archival-card p-6 flex flex-col justify-between">
                     <div>
-                        <h2 class="text-base font-medium text-ink">Cơ cấu tài khoản RBAC</h2>
+                        <h2 class="text-base font-medium text-ink">Cơ cấu tài khoản theo vai trò</h2>
                         <p class="mt-0.5 text-[13px] text-ink-secondary">Số lượng tài khoản theo từng vai trò</p>
 
                         <dl class="mt-5 divide-y divide-hairline">
@@ -157,7 +157,7 @@
                         @if (Route::has('admin.departments.index'))
                             <a href="{{ route('admin.departments.index') }}" class="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-hairline bg-surface hover:bg-hover text-xs font-medium text-ink transition-colors duration-150 ease-archival">
                                 <x-icon name="building-2" size="14" class="text-ink-muted" />
-                                <span>Phòng ban</span>
+                                <span>Đơn vị</span>
                             </a>
                         @endif
                         @if (Route::has('admin.audit-logs.index'))
@@ -217,7 +217,7 @@
                                             <x-badge :tone="$actionTone" mono>{{ $log->action }}</x-badge>
                                         </td>
                                         <td class="text-ink">{{ $log->user?->email ?? 'Khách / Hệ thống' }}</td>
-                                        <td class="text-ink-secondary">{{ $log->actor_role ?? '-' }}</td>
+                                        <td class="text-ink-secondary">{{ \App\Enums\UserRole::tryFrom((string) $log->actor_role)?->label() ?? $log->actor_role ?? '-' }}</td>
                                         <td class="font-mono text-xs text-ink-muted tabular">{{ $log->ip_address }}</td>
                                     </tr>
                                 @endforeach
@@ -245,7 +245,7 @@
 
                 <div class="archival-card p-5 flex flex-col justify-between">
                     <div class="text-[13px] font-medium text-ink-secondary">Đang xử lý</div>
-                    <div class="mt-3 text-3xl font-medium leading-none text-accent-text tabular">{{ number_format($stats['approved']) }}</div>
+                    <div class="mt-3 text-3xl font-medium leading-none text-info tabular">{{ number_format($stats['approved']) }}</div>
                     <div class="mt-2 text-xs text-ink-muted">Đã phê duyệt và phân công</div>
                 </div>
 
@@ -307,11 +307,12 @@
                                         : 0;
                                     $barWidth = $row['count'] > 0 ? max(4, $pct) : 0;
                                     $isFocus = $row['key'] === $focusStatusKey;
-                                    $barColor = match (true) {
-                                        $isFocus => 'bg-accent',
-                                        $row['key'] === 'rejected' => 'bg-danger',
-                                        $row['key'] === 'archived' => 'bg-positive',
-                                        default => 'bg-ink-muted/45',
+                                    $barColor = match ($row['key']) {
+                                        'pending_approval' => 'bg-warning',
+                                        'approved' => 'bg-info',
+                                        'rejected' => 'bg-danger',
+                                        'archived' => 'bg-positive',
+                                        default => $isFocus ? 'bg-accent' : 'bg-brand-slate',
                                     };
                                 @endphp
                                 <div class="grid grid-cols-12 items-center gap-3">
@@ -424,7 +425,7 @@
                                 <tr>
                                     <th>Số hiệu</th>
                                     <th>Trích yếu</th>
-                                    <th>Phòng ban</th>
+                                    <th>Đơn vị</th>
                                     <th>Độ mật</th>
                                     <th>Trạng thái</th>
                                     <th>Ban hành</th>
@@ -436,7 +437,7 @@
                                         $confDot = match ($doc->confidentiality?->value) {
                                             'secret' => 'bg-danger',
                                             'confidential' => 'bg-warning',
-                                            default => 'bg-ink-muted/50',
+                                            default => 'bg-ink-muted',
                                         };
                                         $confTone = match ($doc->confidentiality?->value) {
                                             'secret' => 'danger',
@@ -445,7 +446,7 @@
                                         };
                                         $statusTone = match ($doc->status?->value) {
                                             'pending_approval' => 'warning',
-                                            'approved' => 'accent',
+                                            'approved' => 'info',
                                             'rejected' => 'danger',
                                             'archived' => 'positive',
                                             default => 'neutral',

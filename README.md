@@ -1,14 +1,21 @@
-# Hệ thống Quản lý Văn bản & Điều hành theo Phòng ban
+# Hệ thống Quản lý Văn bản Nội bộ — VLUTE
 
-Ứng dụng web quản lý văn bản đến, văn bản đi và văn bản nội bộ theo phòng ban, xây dựng trên nền tảng **Laravel 13** (MVC + Blade + Laravel Breeze + Tailwind CSS) theo định hướng **Security-First**.
+Ứng dụng web quản lý văn bản đến, văn bản đi và văn bản nội bộ trong phạm vi **Trường Đại học Công nghệ Kỹ thuật Vĩnh Long** (*Vinh Long University of Technology and Engineering — **VLUTE***), xây dựng trên nền tảng **Laravel 13** (MVC + Blade + Laravel Breeze + Tailwind CSS) theo định hướng **Security-First**.
+
+## Giao diện & Nhận diện thương hiệu VLUTE
+
+- **Bảng màu**: Đồng bộ theo **VLUTE Design System** (`htql.vlute.edu.vn`) với tông xanh lục bảo (`#0B6E4F`) và xanh xám (`#23475D`) trên nền sáng `#F5F7F8`, kèm chế độ Tối (Dark Mode) đạt chuẩn tương phản WCAG AA.
+- **Kiểu chữ**: `Be Vietnam Pro` (`pdt.vlute.edu.vn`) cho giao diện tiếng Việt, kết hợp `IBM Plex Mono` cho số hiệu văn bản, mã đơn vị, ngày tháng và mã băm SHA-256.
+- **Logo & Thông tin Trường**: Sử dụng logo chính thức của VLUTE lưu cục bộ tại `public/images/vlute-logo.png` (tối ưu `192×192`, `47 KB`) và nút chuyển chế độ Sáng/Tối dạng biểu tượng cố định ở góc phải thanh tiêu đề.
+- **Mức độ bảo mật & trạng thái**: Tách rõ màu trạng thái `Đang xử lý` (`info` — xanh dương) và `Hoàn thành` (`positive` — xanh lục); phân mức bảo mật văn bản gồm **Thường** (`normal`), **Hạn chế** (`confidential`) và **Mật** (`secret`).
 
 ## Tính năng & Kiểm soát Bảo mật chính
 
 - **Phân quyền RBAC 4 vai trò**:
-  - `admin` (Quản trị viên): Quản lý tài khoản, phòng ban, khóa/mở khóa tài khoản (ngắt session tức thì) và giám sát nhật ký kiểm toán bất biến; không truy cập dữ liệu văn bản nghiệp vụ mặc định.
-  - `clerk` (Văn thư): Tiếp nhận, tạo, chỉnh sửa, trình duyệt văn bản; bị chặn tải tệp đính kèm độ mật `secret` sau khi văn bản đã trình duyệt.
-  - `leader` (Lãnh đạo): Xem hàng chờ duyệt thuộc phòng ban mình, phê duyệt (kèm ý kiến chỉ đạo và phân công chuyên viên) hoặc từ chối (bắt buộc nhập lý do).
-  - `staff` (Chuyên viên): Xem/tải văn bản `normal` thuộc phòng ban hoặc văn bản mọi độ mật (`normal`, `confidential`, `secret`) được giao đích danh, cập nhật tiến độ xử lý; văn bản tự động chuyển `archived` (Hoàn thành) khi mọi người được giao hoàn tất.
+  - `admin` (**Quản trị hệ thống**): Quản lý tài khoản, đơn vị trực thuộc (Khoa, Phòng, Trung tâm), khóa/mở khóa tài khoản (ngắt session tức thì) và giám sát nhật ký kiểm toán bất biến; không truy cập dữ liệu văn bản nghiệp vụ mặc định.
+  - `clerk` (**Văn thư Trường**): Tiếp nhận, tạo, chỉnh sửa, trình duyệt văn bản; bị chặn tải tệp đính kèm độ mật `secret` (**Mật**) sau khi văn bản đã trình duyệt.
+  - `leader` (**Lãnh đạo đơn vị**): Xem hàng chờ duyệt thuộc đơn vị mình, phê duyệt (kèm ý kiến chỉ đạo và phân công cán bộ / giảng viên) hoặc từ chối (bắt buộc nhập lý do).
+  - `staff` (**Cán bộ / Giảng viên**): Xem/tải văn bản `normal` (**Thường**) thuộc đơn vị hoặc văn bản mọi độ mật (`normal`, `confidential`, `secret`) được giao đích danh, cập nhật tiến độ xử lý; văn bản tự động chuyển `archived` (Hoàn thành) khi mọi người được giao hoàn tất.
 - **Chống IDOR tập trung qua Laravel Policy**: Mọi thao tác xem, sửa, xóa, trình duyệt, phê duyệt, cập nhật tiến độ và tải tệp đều kiểm tra qua `DocumentPolicy`, `AuditLogPolicy` và đối chiếu khớp cặp `{document}/{attachment}` / `{document}/{assignment}`.
 - **Lưu trữ tệp đính kèm riêng tư & Toàn vẹn SHA-256**:
   - Tệp PDF/DOCX lưu trong `storage/app/private` (không phơi bày ra `public/`) với đường dẫn UUID.
@@ -58,6 +65,7 @@ php artisan key:generate
 Kiểm tra các cấu hình chính trong `.env`:
 
 ```env
+APP_NAME="Quản lý Văn bản — VLUTE"
 DB_CONNECTION=sqlite
 SESSION_DRIVER=database
 FILESYSTEM_DISK=local
@@ -106,17 +114,25 @@ Truy cập trình duyệt tại: `http://127.0.0.1:8000`
 
 ---
 
-## Tài khoản mẫu mặc định (Seeder)
+## Tài khoản mẫu mặc định & Đơn vị trực thuộc (Seeder)
 
-Sau khi chạy `php artisan migrate --seed` (hoặc `php artisan db:seed`), mật khẩu chung cho tất cả tài khoản mẫu là `password`:
+Sau khi chạy `php artisan migrate --seed` (hoặc `php artisan migrate:fresh --seed` để làm mới sạch CSDL), hệ thống khởi tạo **16 đơn vị thực tế của VLUTE** và **5 tài khoản `@vlute.edu.vn`** (mật khẩu chung: `password`):
 
-| Vai trò | Email | Phòng ban |
-|---|---|---|
-| Quản trị viên (`admin`) | `admin@example.com` | Hệ thống |
-| Văn thư (`clerk`) | `clerk@example.com` | `VAN_THU` |
-| Lãnh đạo (`leader`) | `leader.cntt@example.com` | `P_CNTT` |
-| Chuyên viên (`staff`) | `staff.cntt@example.com` | `P_CNTT` |
-| Chuyên viên (`staff`) | `staff.hcns@example.com` | `P_HCNS` |
+### Tài khoản mẫu
+
+| Vai trò | Họ tên | Email | Đơn vị |
+|---|---|---|---|
+| Quản trị hệ thống (`admin`) | Quản trị hệ thống VLUTE | `admin@vlute.edu.vn` | Toàn Trường |
+| Văn thư Trường (`clerk`) | Văn thư Trường | `vanthu@vlute.edu.vn` | `P_TCHC` |
+| Lãnh đạo đơn vị (`leader`) | Trưởng Khoa CNTT | `truongkhoa.cntt@vlute.edu.vn` | `K_CNTT` |
+| Cán bộ / Giảng viên (`staff`) | Giảng viên Khoa CNTT | `giangvien.cntt@vlute.edu.vn` | `K_CNTT` |
+| Cán bộ / Giảng viên (`staff`) | Chuyên viên Phòng Đào tạo | `chuyenvien.dt@vlute.edu.vn` | `P_DT` |
+
+### Danh sách 16 đơn vị trực thuộc VLUTE
+
+- **Ban Giám hiệu & 6 Phòng chức năng**: `BGH` (Ban Giám hiệu), `P_TCHC` (Phòng Tổ chức - Hành chính), `P_DT` (Phòng Đào tạo - Đảm bảo chất lượng), `P_KHTC` (Phòng Kế hoạch - Tài chính), `P_KHCN` (Phòng KHCN - Học liệu và Đối ngoại), `P_QTTB` (Phòng Quản trị - Thiết bị), `P_CTSV` (Phòng Công tác sinh viên và Truyền thông).
+- **7 Khoa chuyên môn**: `K_CNTT` (Khoa Công nghệ thông tin), `K_DDT` (Khoa Điện - Điện tử), `K_CK` (Khoa Cơ khí), `K_CKDL` (Khoa Cơ khí Động lực), `K_CNNN` (Khoa Công nghệ Nông nghiệp), `K_KDL` (Khoa Kinh doanh và Luật), `K_SPXH` (Khoa Sư phạm và Xã hội nhân văn).
+- **2 Trung tâm**: `TT_GDTC` (Trung tâm GDTC và Giáo dục Quốc phòng), `TT_KNDMST` (Trung tâm Khởi nghiệp và Đổi mới sáng tạo).
 
 ---
 

@@ -24,57 +24,59 @@
     @endphp
 
     <div class="space-y-6">
-        <form method="GET" action="{{ route('admin.audit-logs.index') }}" class="archival-card p-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
-            <div class="md:col-span-3">
-                <x-input-label for="filter_action" value="Sự kiện" />
-                <select id="filter_action" name="action" class="min-h-[40px] w-full font-mono text-xs">
-                    <option value="">Tất cả sự kiện</option>
-                    @foreach ($actions as $action)
-                        <option value="{{ $action }}" @selected(request('action') === $action)>{{ $action }}</option>
-                    @endforeach
-                </select>
+        <form method="GET" action="{{ route('admin.audit-logs.index') }}" class="archival-card p-4 space-y-3">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+                <div class="md:col-span-3">
+                    <x-input-label for="filter_action" value="Sự kiện" />
+                    <select id="filter_action" name="action" class="h-[42px] w-full font-mono text-xs">
+                        <option value="">Tất cả</option>
+                        @foreach ($actions as $action)
+                            <option value="{{ $action }}" @selected(request('action') === $action)>{{ $action }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="md:col-span-3">
+                    <x-input-label for="filter_user" value="Tác nhân" />
+                    <select id="filter_user" name="user_id" class="h-[42px] w-full">
+                        <option value="">Tất cả</option>
+                        @foreach ($users as $u)
+                            <option value="{{ $u->id }}" @selected((int) request('user_id') === $u->id)>{{ $u->name }} ({{ $u->email }})</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="md:col-span-2">
+                    <x-input-label for="filter_role" value="Vai trò" />
+                    <select id="filter_role" name="actor_role" class="h-[42px] w-full">
+                        <option value="">Tất cả</option>
+                        @foreach ($roles as $role)
+                            <option value="{{ $role->value }}" @selected(request('actor_role') === $role->value)>{{ $role->label() }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="md:col-span-2">
+                    <x-input-label for="from_date" value="Từ ngày" />
+                    <x-text-input id="from_date" type="date" name="from_date" :value="request('from_date')" class="h-[42px] w-full tabular" />
+                </div>
+
+                <div class="md:col-span-2">
+                    <x-input-label for="to_date" value="Đến ngày" />
+                    <x-text-input id="to_date" type="date" name="to_date" :value="request('to_date')" class="h-[42px] w-full tabular" />
+                </div>
             </div>
 
-            <div class="md:col-span-3">
-                <x-input-label for="filter_user" value="Tác nhân" />
-                <select id="filter_user" name="user_id" class="min-h-[40px] w-full">
-                    <option value="">Tất cả người dùng</option>
-                    @foreach ($users as $u)
-                        <option value="{{ $u->id }}" @selected((int) request('user_id') === $u->id)>{{ $u->name }} ({{ $u->email }})</option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div class="md:col-span-2">
-                <x-input-label for="filter_role" value="Vai trò" />
-                <select id="filter_role" name="actor_role" class="min-h-[40px] w-full">
-                    <option value="">Tất cả vai trò</option>
-                    @foreach ($roles as $role)
-                        <option value="{{ $role->value }}" @selected(request('actor_role') === $role->value)>{{ $role->label() }}</option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div class="md:col-span-2">
-                <x-input-label for="from_date" value="Từ ngày" />
-                <x-text-input id="from_date" type="date" name="from_date" :value="request('from_date')" class="min-h-[40px] w-full tabular" />
-            </div>
-
-            <div class="md:col-span-2">
-                <x-input-label for="to_date" value="Đến ngày" />
-                <x-text-input id="to_date" type="date" name="to_date" :value="request('to_date')" class="min-h-[40px] w-full tabular" />
-            </div>
-
-            <div class="md:col-span-12 flex items-center justify-end gap-2 pt-1">
+            <div class="flex items-center justify-end gap-2 pt-1">
                 @if ($hasLogFilters)
                     <a
                         href="{{ route('admin.audit-logs.index') }}"
-                        class="inline-flex items-center justify-center min-h-[38px] px-3.5 rounded-lg border border-hairline bg-surface hover:bg-hover text-sm font-medium text-ink-secondary hover:text-ink transition-colors duration-150 ease-archival"
+                        class="inline-flex items-center justify-center min-h-[40px] px-3.5 rounded-lg border border-hairline bg-surface hover:bg-hover text-sm font-medium text-ink-secondary hover:text-ink transition-colors duration-150 ease-archival"
                     >
                         Đặt lại
                     </a>
                 @endif
-                <x-primary-button class="min-h-[38px]">Lọc nhật ký</x-primary-button>
+                <x-primary-button class="min-w-[120px]">Lọc nhật ký</x-primary-button>
             </div>
         </form>
 
@@ -113,7 +115,7 @@
                                     </td>
                                     <td class="whitespace-nowrap">
                                         <div class="text-sm text-ink">{{ $log->user?->email ?? 'Khách / Hệ thống' }}</div>
-                                        <div class="text-xs text-ink-muted">{{ $log->actor_role ?? '-' }}</div>
+                                        <div class="text-xs text-ink-muted">{{ \App\Enums\UserRole::tryFrom((string) $log->actor_role)?->label() ?? $log->actor_role ?? '-' }}</div>
                                     </td>
                                     <td class="whitespace-nowrap font-mono text-xs text-ink-secondary">
                                         @if ($log->target_type)

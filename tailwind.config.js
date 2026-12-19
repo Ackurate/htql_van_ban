@@ -13,7 +13,7 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['"IBM Plex Sans"', ...defaultTheme.fontFamily.sans],
+                sans: ['"Be Vietnam Pro"', ...defaultTheme.fontFamily.sans],
                 mono: ['"IBM Plex Mono"', ...defaultTheme.fontFamily.mono],
             },
             colors: {
@@ -29,12 +29,21 @@ export default {
                     secondary: 'var(--text-secondary)',
                     muted: 'var(--text-muted)',
                 },
+                brand: {
+                    slate: 'var(--brand-slate)',
+                    deep: 'var(--brand-slate-deep)',
+                },
                 accent: {
                     DEFAULT: 'var(--accent)',
                     hover: 'var(--accent-hover)',
                     fg: 'var(--accent-fg)',
                     soft: 'var(--accent-soft)',
                     text: 'var(--accent-text)',
+                    border: 'var(--accent-border)',
+                },
+                info: {
+                    DEFAULT: 'var(--semantic-info)',
+                    soft: 'var(--semantic-info-soft)',
                 },
                 positive: {
                     DEFAULT: 'var(--semantic-positive)',

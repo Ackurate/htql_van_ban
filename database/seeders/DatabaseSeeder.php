@@ -15,27 +15,42 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $vanThu = Department::query()->updateOrCreate(
-            ['code' => 'VAN_THU'],
-            ['name' => 'Phòng Văn thư - Hành chính', 'is_active' => true]
-        );
+        $units = [
+            // Ban Giám hiệu & 6 Phòng chức năng
+            ['code' => 'BGH', 'name' => 'Ban Giám hiệu'],
+            ['code' => 'P_TCHC', 'name' => 'Phòng Tổ chức - Hành chính'],
+            ['code' => 'P_DT', 'name' => 'Phòng Đào tạo - Đảm bảo chất lượng'],
+            ['code' => 'P_KHTC', 'name' => 'Phòng Kế hoạch - Tài chính'],
+            ['code' => 'P_KHCN', 'name' => 'Phòng KHCN - Học liệu và Đối ngoại'],
+            ['code' => 'P_QTTB', 'name' => 'Phòng Quản trị - Thiết bị'],
+            ['code' => 'P_CTSV', 'name' => 'Phòng Công tác sinh viên và Truyền thông'],
+            // 7 Khoa chuyên môn
+            ['code' => 'K_CNTT', 'name' => 'Khoa Công nghệ thông tin'],
+            ['code' => 'K_DDT', 'name' => 'Khoa Điện - Điện tử'],
+            ['code' => 'K_CK', 'name' => 'Khoa Cơ khí'],
+            ['code' => 'K_CKDL', 'name' => 'Khoa Cơ khí Động lực'],
+            ['code' => 'K_CNNN', 'name' => 'Khoa Công nghệ Nông nghiệp'],
+            ['code' => 'K_KDL', 'name' => 'Khoa Kinh doanh và Luật'],
+            ['code' => 'K_SPXH', 'name' => 'Khoa Sư phạm và Xã hội nhân văn'],
+            // 2 Trung tâm
+            ['code' => 'TT_GDTC', 'name' => 'Trung tâm GDTC và Giáo dục Quốc phòng'],
+            ['code' => 'TT_KNDMST', 'name' => 'Trung tâm Khởi nghiệp và Đổi mới sáng tạo'],
+        ];
 
-        $cntt = Department::query()->updateOrCreate(
-            ['code' => 'P_CNTT'],
-            ['name' => 'Phòng Công nghệ thông tin', 'is_active' => true]
-        );
-
-        $hcns = Department::query()->updateOrCreate(
-            ['code' => 'P_HCNS'],
-            ['name' => 'Phòng Hành chính Nhân sự', 'is_active' => true]
-        );
+        $departments = [];
+        foreach ($units as $unit) {
+            $departments[$unit['code']] = Department::query()->updateOrCreate(
+                ['code' => $unit['code']],
+                ['name' => $unit['name'], 'is_active' => true]
+            );
+        }
 
         $password = Hash::make('password');
 
         User::query()->updateOrCreate(
-            ['email' => 'admin@example.com'],
+            ['email' => 'admin@vlute.edu.vn'],
             [
-                'name' => 'Quản trị viên Hệ thống',
+                'name' => 'Quản trị hệ thống VLUTE',
                 'password' => $password,
                 'role' => UserRole::Admin,
                 'department_id' => null,
@@ -45,48 +60,48 @@ class DatabaseSeeder extends Seeder
         );
 
         User::query()->updateOrCreate(
-            ['email' => 'clerk@example.com'],
+            ['email' => 'vanthu@vlute.edu.vn'],
             [
-                'name' => 'Văn thư Cơ quan',
+                'name' => 'Văn thư Trường',
                 'password' => $password,
                 'role' => UserRole::Clerk,
-                'department_id' => $vanThu->id,
+                'department_id' => $departments['P_TCHC']->id,
                 'is_active' => true,
                 'email_verified_at' => now(),
             ]
         );
 
         User::query()->updateOrCreate(
-            ['email' => 'leader.cntt@example.com'],
+            ['email' => 'truongkhoa.cntt@vlute.edu.vn'],
             [
-                'name' => 'Lãnh đạo Phòng CNTT',
+                'name' => 'Trưởng Khoa CNTT',
                 'password' => $password,
                 'role' => UserRole::Leader,
-                'department_id' => $cntt->id,
+                'department_id' => $departments['K_CNTT']->id,
                 'is_active' => true,
                 'email_verified_at' => now(),
             ]
         );
 
         User::query()->updateOrCreate(
-            ['email' => 'staff.cntt@example.com'],
+            ['email' => 'giangvien.cntt@vlute.edu.vn'],
             [
-                'name' => 'Chuyên viên CNTT',
+                'name' => 'Giảng viên Khoa CNTT',
                 'password' => $password,
                 'role' => UserRole::Staff,
-                'department_id' => $cntt->id,
+                'department_id' => $departments['K_CNTT']->id,
                 'is_active' => true,
                 'email_verified_at' => now(),
             ]
         );
 
         User::query()->updateOrCreate(
-            ['email' => 'staff.hcns@example.com'],
+            ['email' => 'chuyenvien.dt@vlute.edu.vn'],
             [
-                'name' => 'Chuyên viên HCNS',
+                'name' => 'Chuyên viên Phòng Đào tạo',
                 'password' => $password,
                 'role' => UserRole::Staff,
-                'department_id' => $hcns->id,
+                'department_id' => $departments['P_DT']->id,
                 'is_active' => true,
                 'email_verified_at' => now(),
             ]

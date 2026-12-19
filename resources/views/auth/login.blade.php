@@ -1,7 +1,7 @@
 <x-guest-layout>
     <div class="mb-6">
-        <h2 class="text-xl font-medium text-ink">Đăng nhập hệ thống</h2>
-        <p class="mt-1 text-sm text-ink-secondary">Nhập email và mật khẩu được cấp để truy cập không gian làm việc.</p>
+        <h2 class="text-xl font-semibold text-ink">Đăng nhập hệ thống</h2>
+        <p class="mt-1 text-sm text-ink-secondary">Sử dụng tài khoản nội bộ VLUTE được cấp để truy cập không gian làm việc.</p>
     </div>
 
     <x-auth-session-status class="mb-4" :status="session('status')" />
@@ -20,7 +20,7 @@
                 required
                 autofocus
                 autocomplete="username"
-                placeholder="ten@donvi.vn"
+                placeholder="canbo@vlute.edu.vn"
             />
             <x-input-error :messages="$errors->get('email')" />
         </div>
